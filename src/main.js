@@ -5,6 +5,7 @@ import packedCounts from "../public/data/counts.bin";
 import packedPrediction from "../public/data/predictions.bin";
 import packedMask from "../public/data/mask.bin";
 import { pointScene } from "./scene.js";
+import { markerMaps } from "./markers.js";
 import { linkedMaps } from "./maps.js";
 import { binOf, fmt, sid } from "./geometry.js";
 const $ = (id) => document.getElementById(id);
@@ -45,6 +46,7 @@ function initialize() {
     update();
   });
   const maps = linkedMaps(data);
+  const marker = markerMaps();
   function update() {
     const flat = s.mode === "slice";
     $("volume").setAttribute("aria-pressed", String(!flat));
@@ -91,7 +93,7 @@ function initialize() {
       $("pick").innerHTML = 'Next profile <span aria-hidden="true">→</span>';
     }
     $("footerMeta").textContent =
-      view === "experiment"
+      view === "markers" ? "14,400 scored cells · 8 duodenum sections · 8 donors" : view === "experiment"
         ? maps.footer()
         : `${fmt(study.displayPerSection * (flat ? 1 : s.layer))} displayed profiles · ${study.sections.length} source sections · 1 donor`;
     scene.draw();
@@ -99,12 +101,17 @@ function initialize() {
   function show(name) {
     view = name;
     const exp = name === "experiment";
-    $("specimen").hidden = exp;
+    const isMarker = name === "markers";
+    $("specimen").hidden = name !== "specimen";
+    $("markers").hidden = !isMarker;
+    $("navMarker").setAttribute("aria-pressed", String(isMarker));
+    $("sourcePaper").href = isMarker ? "https://doi.org/10.1038/s41586-023-05915-x" : "https://doi.org/10.1038/s41592-026-03310-8";
     $("experiment").hidden = !exp;
-    $("navSpec").setAttribute("aria-pressed", String(!exp));
+    $("navSpec").setAttribute("aria-pressed", String(name === "specimen"));
     $("navExp").setAttribute("aria-pressed", String(exp));
     update();
     if (exp) maps.draw();
+    if (isMarker) marker.draw();
     window.scrollTo(0, 0);
   }
   for (const [id, mode] of [
@@ -136,12 +143,14 @@ function initialize() {
   $("reset").onclick = () => scene.reset();
   $("pick").onclick = () => scene.pickCenter();
   $("navExp").onclick = () => show("experiment");
+  $("navMarker").onclick = () => show("markers");
   $("navSpec").onclick = () => show("specimen");
   $("openExp").onclick = () => {
     show("experiment");
     $("navExp").focus();
   };
   $("methodCopy").innerHTML = `
+    <h3>Masked MUC2 in eight donors</h3><p>The marker study uses separate 2D CODEX sections published by Hickey et al. One 1,800-cell duodenum patch per donor is evaluated using models trained on the other seven donors. Inputs are nine other measured protein markers, with optional means over 8 or 24 neighboring cells. MUC2 and annotation labels are excluded from all inputs. Model selection uses inner donor holdouts. The source supplies tissue-normalized fluorescence in z units. A fixed-scale smooth absolute loss is an exploratory follow-up. <a href="https://doi.org/10.5061/dryad.pk0p2ngrf" target="_blank" rel="noreferrer">CC0 source data</a>.</p>
     <h3>One duodenum, sixteen sections</h3><p>Han et al. imaged healthy human duodenum block B014-H-a1 from one donor with CODEX on an Akoya PhenoCycler-Fusion 2.0 at 40×. Space-map registered the serial sections. A dot marks a segmented profile. Adjacent sections can intersect the same physical cell.</p>
     <h3>Geometry and color</h3><p>Supplementary Dataset 2 contains ${fmt(study.total)} profiles. The viewer samples ${fmt(study.displayPerSection)} per section. X and Y use aligned image coordinates in registration pixels. Section centers are 5 µm apart, relative to S01. Both 3D spacing settings exaggerate depth for inspection. Lateral physical calibration is unavailable in this table.</p>
     <p>Local count uses every source profile in a ${study.bin} × ${study.bin} pixel bin. Section depth and count are the available color fields. The count scale saturates at the training 99th percentile. Volume shading adds a depth cue. The coordinate file contains no per-cell protein-marker intensities.</p>

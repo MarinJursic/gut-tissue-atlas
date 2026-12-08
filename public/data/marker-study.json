@@ -1,0 +1,1586 @@
+{
+  "target": "MUC2",
+  "markers": [
+    "SOX9",
+    "MUC1",
+    "CD31",
+    "CD49f",
+    "CHGA",
+    "CDX2",
+    "CD3",
+    "Vimentin",
+    "CD45"
+  ],
+  "units": "published tissue-normalized fluorescence (z)",
+  "donors": [
+    "B004",
+    "B005",
+    "B006",
+    "B008",
+    "B009",
+    "B010",
+    "B011",
+    "B012"
+  ],
+  "corePerDonor": 1800,
+  "supportRows": 17240,
+  "columns": [
+    "source_id",
+    "x",
+    "y",
+    "measured",
+    "median",
+    "linearCell",
+    "linearSpatial",
+    "cell",
+    "spatial",
+    "shuffled",
+    "matchedCell",
+    "matchedSpatial",
+    "robustCell",
+    "robustSpatial"
+  ],
+  "sourceSha256": "be61bfd71beaa3248ab4be432ed88d8275469cab2f0be4a7cf45fc5039324bd8",
+  "predictionSha256": "e4c42d4ff2573febca2af2ff81c11f29a135cbc625bcc2f19eb8674ddd48c341",
+  "folds": [
+    {
+      "donor": "B004",
+      "n": 1800,
+      "mae": {
+        "median": 0.3296926,
+        "linearCell": 0.383491,
+        "linearSpatial": 0.3788508,
+        "cell": 0.3737306,
+        "spatial": 0.3707729,
+        "shuffled": 0.3803917,
+        "matchedCell": 0.3701814,
+        "matchedSpatial": 0.3714074,
+        "robustCell": 0.3253543,
+        "robustSpatial": 0.3243131
+      },
+      "subgroups": {
+        "high": {
+          "n": 306,
+          "cell": 1.5051641,
+          "spatial": 1.4534868
+        },
+        "other": {
+          "n": 1494,
+          "cell": 0.1419912,
+          "spatial": 0.1490122
+        }
+      },
+      "highThreshold": -0.0664759,
+      "displayLimits": [
+        -0.280311,
+        3.472026
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.764,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.267234
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.266691
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.262576
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.0829,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.286522
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.285224
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.275881
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.293929
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.292025
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.279732
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.5183,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.295042
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.275701
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.260921
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.1731,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.31693
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.290825
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.272906
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.32742
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.302385
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.285094
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.4092,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.320997
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.305339
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.281981
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.335804
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.31821
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.291164
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B005",
+      "n": 1800,
+      "mae": {
+        "median": 0.070234,
+        "linearCell": 0.1336847,
+        "linearSpatial": 0.1713041,
+        "cell": 0.1240787,
+        "spatial": 0.1411023,
+        "shuffled": 0.2666509,
+        "matchedCell": 0.1528,
+        "matchedSpatial": 0.1814651,
+        "robustCell": 0.0495269,
+        "robustSpatial": 0.0552017
+      },
+      "subgroups": {
+        "high": {
+          "n": 66,
+          "cell": 0.2488932,
+          "spatial": 0.2605177
+        },
+        "other": {
+          "n": 1734,
+          "cell": 0.119328,
+          "spatial": 0.1365571
+        }
+      },
+      "highThreshold": -0.0004476,
+      "displayLimits": [
+        -0.27872,
+        4.2655827
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7531,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.330975
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.33048
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.326621
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.1224,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.3423
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.341116
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.332593
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.348778
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.347348
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.33735
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.4892,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.353708
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.338171
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.324417
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.2423,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.369538
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.349805
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.332498
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.37688
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.355549
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.336476
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.4733,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.36069
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.347527
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.331077
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.364618
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.349609
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.331633
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B006",
+      "n": 1800,
+      "mae": {
+        "median": 0.2405723,
+        "linearCell": 0.3147835,
+        "linearSpatial": 0.3696164,
+        "cell": 0.3231698,
+        "spatial": 0.3878862,
+        "shuffled": 0.3376713,
+        "matchedCell": 0.3353759,
+        "matchedSpatial": 0.4083936,
+        "robustCell": 0.2245571,
+        "robustSpatial": 0.2243478
+      },
+      "subgroups": {
+        "high": {
+          "n": 200,
+          "cell": 1.4169226,
+          "spatial": 1.3552428
+        },
+        "other": {
+          "n": 1600,
+          "cell": 0.1864507,
+          "spatial": 0.2669667
+        }
+      },
+      "highThreshold": -0.0411663,
+      "displayLimits": [
+        -0.280311,
+        3.859334
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7645,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.292809
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.292297
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.288387
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.0896,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.311619
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.310308
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.301008
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.320158
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.318194
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.305893
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.5686,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.321861
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.302229
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.285249
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.246,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.33035
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.310111
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.293086
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.333441
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.314639
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.299079
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.495,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.348055
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.330132
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.306439
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.346224
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.33039
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.308934
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B008",
+      "n": 1800,
+      "mae": {
+        "median": 0.126937,
+        "linearCell": 0.19575,
+        "linearSpatial": 0.2344085,
+        "cell": 0.1908287,
+        "spatial": 0.2136162,
+        "shuffled": 0.2138801,
+        "matchedCell": 0.1679363,
+        "matchedSpatial": 0.217033,
+        "robustCell": 0.1174446,
+        "robustSpatial": 0.1134617
+      },
+      "subgroups": {
+        "high": {
+          "n": 147,
+          "cell": 0.7462559,
+          "spatial": 0.723919
+        },
+        "other": {
+          "n": 1653,
+          "cell": 0.141435,
+          "spatial": 0.1682353
+        }
+      },
+      "highThreshold": -0.026888,
+      "displayLimits": [
+        -0.280311,
+        4.215763
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7424,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.322911
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.322375
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.318199
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.0404,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.338953
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.337463
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.327093
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.342849
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.340872
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.328388
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.7691,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.361799
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.336106
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.315434
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.6784,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.368298
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.345875
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.323541
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.369736
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.348764
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.328424
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.9313,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.383127
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.364317
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.338691
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.386145
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.3687
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.345339
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B009",
+      "n": 1800,
+      "mae": {
+        "median": 0.1884713,
+        "linearCell": 0.394773,
+        "linearSpatial": 0.3684625,
+        "cell": 0.3880131,
+        "spatial": 0.3631886,
+        "shuffled": 0.3815523,
+        "matchedCell": 0.4021118,
+        "matchedSpatial": 0.3782852,
+        "robustCell": 0.2168934,
+        "robustSpatial": 0.2136451
+      },
+      "subgroups": {
+        "high": {
+          "n": 156,
+          "cell": 1.3748641,
+          "spatial": 1.3211234
+        },
+        "other": {
+          "n": 1644,
+          "cell": 0.2943703,
+          "spatial": 0.2722897
+        }
+      },
+      "highThreshold": -0.0290675,
+      "displayLimits": [
+        -0.280311,
+        3.8979397
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7837,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.34995
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.349056
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.341418
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.1364,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.363191
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.36224
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.355296
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.375109
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.374347
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.369575
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.5737,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.362154
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.353965
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.346435
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.1307,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.366317
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.350753
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.339424
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.369199
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.352281
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.343201
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.3566,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.397519
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.400448
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.385732
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.398751
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.399363
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.389175
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B010",
+      "n": 1800,
+      "mae": {
+        "median": 0.336903,
+        "linearCell": 0.3912578,
+        "linearSpatial": 0.4127266,
+        "cell": 0.3706291,
+        "spatial": 0.3851697,
+        "shuffled": 0.3753592,
+        "matchedCell": 0.3539749,
+        "matchedSpatial": 0.3774647,
+        "robustCell": 0.3253672,
+        "robustSpatial": 0.3235711
+      },
+      "subgroups": {
+        "high": {
+          "n": 252,
+          "cell": 1.8668047,
+          "spatial": 1.8227706
+        },
+        "other": {
+          "n": 1548,
+          "cell": 0.1270656,
+          "spatial": 0.1511416
+        }
+      },
+      "highThreshold": -0.0550002,
+      "displayLimits": [
+        -0.280311,
+        3.4038745
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7616,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.265446
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.265071
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.262109
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.0624,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.284694
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.283343
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.27385
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.291269
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.28937
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.277072
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.5131,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.301539
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.278302
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.262064
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.0964,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.312256
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.28881
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.270936
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.31671
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.292567
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.276044
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.3448,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.317102
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.300351
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.282736
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.331307
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.308482
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.286043
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B011",
+      "n": 1800,
+      "mae": {
+        "median": 0.2236412,
+        "linearCell": 0.321269,
+        "linearSpatial": 0.3388176,
+        "cell": 0.3151389,
+        "spatial": 0.3463601,
+        "shuffled": 0.3240436,
+        "matchedCell": 0.3190706,
+        "matchedSpatial": 0.3662891,
+        "robustCell": 0.2242865,
+        "robustSpatial": 0.2262451
+      },
+      "subgroups": {
+        "high": {
+          "n": 161,
+          "cell": 1.9639453,
+          "spatial": 1.8883137
+        },
+        "other": {
+          "n": 1639,
+          "cell": 0.1531756,
+          "spatial": 0.194893
+        }
+      },
+      "highThreshold": -0.0310266,
+      "displayLimits": [
+        -0.280311,
+        3.5632721
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7859,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.291433
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.290954
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.287171
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.1393,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.310646
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.309229
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.299184
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.319057
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.316704
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.302367
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 13.72,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.329983
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.305307
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.285874
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.5518,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.351479
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.319816
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.29673
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.35736
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.326894
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.303203
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.8099,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.366982
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.347876
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.317247
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.372659
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.354817
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.32532
+            }
+          ]
+        }
+      }
+    },
+    {
+      "donor": "B012",
+      "n": 1800,
+      "mae": {
+        "median": 0.0684325,
+        "linearCell": 0.2275254,
+        "linearSpatial": 0.1738536,
+        "cell": 0.3361091,
+        "spatial": 0.1971937,
+        "shuffled": 0.2265343,
+        "matchedCell": 0.3361091,
+        "matchedSpatial": 0.244875,
+        "robustCell": 0.0612367,
+        "robustSpatial": 0.063648
+      },
+      "subgroups": {
+        "high": {
+          "n": 146,
+          "cell": 0.2851428,
+          "spatial": 0.2857834
+        },
+        "other": {
+          "n": 1654,
+          "cell": 0.3406079,
+          "spatial": 0.1893738
+        }
+      },
+      "highThreshold": -0.0266849,
+      "displayLimits": [
+        -0.280311,
+        4.2655827
+      ],
+      "tuning": {
+        "linearCell": {
+          "k": 0,
+          "penalty": 0.1,
+          "effectiveDf": 8.7795,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.383605
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.382605
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.374186
+            }
+          ]
+        },
+        "linearSpatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 16.1393,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.399207
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.398054
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.38984
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.413931
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.412903
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.405305
+            }
+          ]
+        },
+        "cell": {
+          "k": 0,
+          "penalty": 0.01,
+          "effectiveDf": 19.1095,
+          "innerMae": [
+            {
+              "k": 0,
+              "penalty": 0.001,
+              "mae": 0.375376
+            },
+            {
+              "k": 0,
+              "penalty": 0.01,
+              "mae": 0.372608
+            },
+            {
+              "k": 0,
+              "penalty": 0.1,
+              "mae": 0.373347
+            }
+          ]
+        },
+        "spatial": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.2002,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.387428
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.374072
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.368445
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.40045
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.388298
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.380826
+            }
+          ]
+        },
+        "shuffled": {
+          "k": 8,
+          "penalty": 0.1,
+          "effectiveDf": 28.4294,
+          "innerMae": [
+            {
+              "k": 8,
+              "penalty": 0.001,
+              "mae": 0.407431
+            },
+            {
+              "k": 8,
+              "penalty": 0.01,
+              "mae": 0.41269
+            },
+            {
+              "k": 8,
+              "penalty": 0.1,
+              "mae": 0.405134
+            },
+            {
+              "k": 24,
+              "penalty": 0.001,
+              "mae": 0.416254
+            },
+            {
+              "k": 24,
+              "penalty": 0.01,
+              "mae": 0.420598
+            },
+            {
+              "k": 24,
+              "penalty": 0.1,
+              "mae": 0.414604
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "macroMae": {
+    "median": 0.1981105,
+    "linearCell": 0.2953168,
+    "linearSpatial": 0.306005,
+    "cell": 0.3027122,
+    "spatial": 0.3006612,
+    "shuffled": 0.3132604,
+    "matchedCell": 0.304695,
+    "matchedSpatial": 0.3181517,
+    "robustCell": 0.1930833,
+    "robustSpatial": 0.1930542
+  },
+  "pairedGain": 0.002051,
+  "percentGain": 0.6775544,
+  "donorsImproved": 3,
+  "leaveOneDonorScoreOutRange": [
+    -0.017501,
+    0.0115892
+  ]
+}

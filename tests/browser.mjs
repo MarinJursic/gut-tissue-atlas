@@ -99,6 +99,37 @@ async function mapValues(page, section, field) {
     "Measured " + t + " / " + right,
   );
 }
+const marker = JSON.parse(
+  await readFile("public/data/marker-study.json", "utf8"),
+);
+const markerRows = await decode("marker-predictions.bin", Float32Array);
+async function inspectMarker(page, donor, model) {
+  const match = (await page.locator("#mId").innerText()).match(
+    /(B\d+) \/ CELL (\d+)/,
+  );
+  assert.equal(match[1], donor);
+  const width = marker.columns.length;
+  const start = marker.donors.indexOf(donor) * marker.corePerDonor * width;
+  let index = start;
+  while (
+    index < start + marker.corePerDonor * width &&
+    markerRows[index] !== Number(match[2])
+  )
+    index += width;
+  assert.ok(index < start + marker.corePerDonor * width);
+  const cell = (key) =>
+    markerRows[index + marker.columns.indexOf(key)].toFixed(3);
+  assert.equal(
+    await page.locator("#mValue").innerText(),
+    `Measured ${cell("measured")} / Predicted ${cell(model)} z`,
+  );
+  const fold = marker.folds.find((f) => f.donor === donor);
+  assert.equal(
+    await page.locator("#mMae").innerText(),
+    fold.mae[model].toFixed(3),
+  );
+}
+
 try {
   const p = await open(1440, 900);
   await expect(p.locator("#volume")).toHaveAttribute("aria-pressed", "true");
@@ -161,6 +192,22 @@ try {
   await p.keyboard.press("Escape");
   await expect(p.locator("dialog")).toBeHidden();
   await expect(p.locator("#methodOpen")).toBeFocused();
+  await p.locator("#navMarker").click();
+  await expect(p.locator("#mCell")).toHaveText(marker.macroMae.cell.toFixed(3));
+  await inspectMarker(p, "B004", "spatial");
+  await p.locator("#mDonor").selectOption("B006");
+  await inspectMarker(p, "B006", "spatial");
+  await p.locator("#mObserved").click({ position: { x: 100, y: 110 } });
+  const previous = await p.locator("#mId").innerText();
+  await p.keyboard.press("ArrowRight");
+  assert.notEqual(await p.locator("#mId").innerText(), previous);
+  await inspectMarker(p, "B006", "spatial");
+  if (capture)
+    await p.screenshot({ path: output + "/marker-study.png", fullPage: true });
+  for (const key of Object.keys(marker.macroMae)) {
+    await p.locator("#mModel").selectOption(key);
+    await inspectMarker(p, "B006", key);
+  }
   await p.close();
   const mobile = await open(390, 844, true);
   await expect(mobile.locator("#slice")).toHaveAttribute(
@@ -183,10 +230,19 @@ try {
     ),
     false,
   );
+  await mobile.locator("#navMarker").click();
+  await mobile.locator("#mDonor").selectOption("B012");
+  await mobile.locator("#mInferred").tap();
+  await inspectMarker(mobile, "B012", "spatial");
   await mobile.close();
   for (const width of [320, 768, 1024]) {
     const p = await open(width, 800);
     await p.locator("#navExp").click();
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+    await p.locator("#navMarker").click();
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
       false,

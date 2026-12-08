@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite this software and the two underlying datasets."
+title: Tissue Neighborhood Atlas
+type: software
+authors:
+  - family-names: Jursic
+    given-names: Marin
+version: 1.1.0
+date-released: 2026-12-08
+repository-code: "https://github.com/MarinJursic/tissue-neighborhood-atlas"
+keywords:
+  - spatial proteomics
+  - scientific machine learning
+  - spatial statistics
+  - scientific visualization
+references:
+  - type: data
+    title: Processed single cell data from CODEX multiplexed imaging of the human intestine
+    authors:
+      - family-names: Hickey
+        given-names: John
+    doi: "10.5061/dryad.pk0p2ngrf"
+  - type: article
+    title: "Space-map: 3D single-cell atlas reconstruction from serial sections"
+    authors:
+      - family-names: Han
+        given-names: Rongduo
+    doi: "10.1038/s41592-026-03310-8"

@@ -87,3 +87,46 @@ test("each displayed MAE agrees with its measured and inferred grid", () => {
   assert.ok(Math.abs(baseSum / n - s.baseline) < 1e-8);
   assert.ok(Math.abs((1 - modelSum / baseSum) * 100 - s.changePercent) < 1e-8);
 });
+
+test("every marker model, donor score and paired comparison matches its published cells", () => {
+  const marker = JSON.parse(at("marker-study.json"));
+  const rows = decode("marker-predictions.bin", Float32Array);
+  assert.equal(
+    createHash("sha256").update(at("marker-predictions.bin")).digest("hex"),
+    marker.predictionSha256,
+  );
+  assert.equal(
+    createHash("sha256").update(at("marker-patches.csv.gz")).digest("hex"),
+    marker.sourceSha256,
+  );
+  assert.equal(
+    rows.length,
+    marker.folds.length * marker.corePerDonor * marker.columns.length,
+  );
+  const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-6, x + " vs " + y);
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const differences = [];
+  for (const [d, fold] of marker.folds.entries()) {
+    for (const key of Object.keys(marker.macroMae)) {
+      let sum = 0;
+      for (let i = 0; i < marker.corePerDonor; i++) {
+        const offset = (d * marker.corePerDonor + i) * marker.columns.length;
+        sum += Math.abs(
+          rows[offset + marker.columns.indexOf(key)] -
+            rows[offset + marker.columns.indexOf("measured")],
+        );
+      }
+      close(sum / marker.corePerDonor, fold.mae[key]);
+    }
+    differences.push(fold.mae.cell - fold.mae.spatial);
+  }
+  for (const [key, value] of Object.entries(marker.macroMae))
+    close(value, mean(marker.folds.map((f) => f.mae[key])));
+  close(mean(differences), marker.pairedGain);
+  assert.ok(
+    Math.abs(
+      (100 * marker.pairedGain) / marker.macroMae.cell - marker.percentGain,
+    ) < 0.00002,
+  );
+  assert.equal(differences.filter((v) => v > 0).length, marker.donorsImproved);
+});

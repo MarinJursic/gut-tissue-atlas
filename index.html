@@ -36,7 +36,8 @@
       </div>
       <nav aria-label="Atlas views">
         <button id="navSpec" aria-pressed="true">Specimen</button
-        ><button id="navExp" aria-pressed="false">Experiment</button
+        ><button id="navExp" aria-pressed="false">Packing</button
+        ><button id="navMarker" aria-pressed="false">MUC2</button
         ><button id="methodOpen">
           Methods <span aria-hidden="true">↗</span>
         </button>
@@ -204,11 +205,44 @@
           </aside>
         </div>
       </section>
+      <section id="markers" hidden aria-labelledby="markerTitle">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> Donor-held-out study</p>
+            <h1 id="markerTitle">Predicting MUC2</h1>
+            <p class="subtitle">Do nearby cells improve a masked protein-marker estimate in a new donor?</p>
+          </div>
+          <div class="scoreline">
+            <div><span>Cell only</span><strong id="mCell"></strong></div>
+            <div><span>With neighbors</span><strong id="mSpatial"></strong></div>
+            <small>Mean absolute error across eight donors · z units</small>
+          </div>
+        </div>
+        <div class="experiment-body">
+          <div class="maps">
+            <div class="map-bar"><p class="eyebrow">Linked duodenum patch</p><span id="mScale"></span></div>
+            <div class="map-pair">
+              <div class="map-card"><h2>Measured</h2><canvas id="mObserved" tabindex="0" role="img" aria-label="Measured MUC2. Click a cell or use left and right arrow keys to inspect."></canvas></div>
+              <div class="map-card"><h2>Predicted</h2><canvas id="mInferred" tabindex="0" role="img" aria-label="Predicted MUC2. Click a cell or use left and right arrow keys to inspect."></canvas></div>
+            </div>
+            <div class="map-read"><span id="mId"></span><span id="mValue" aria-live="polite"></span></div>
+          </div>
+          <aside class="exp-panel">
+            <p class="eyebrow">Model comparison</p>
+            <label for="mDonor">Held-out donor</label><select id="mDonor"></select>
+            <label for="mModel">Prediction model</label><select id="mModel"></select>
+            <h3>Absolute error in this patch</h3>
+            <dl class="marker-stats"><div><dt>All cells</dt><dd id="mMae"></dd></div><div><dt>High measured MUC2</dt><dd id="mHigh"></dd></div><div><dt>Other cells</dt><dd id="mOther"></dd></div></dl>
+            <p class="marker-note" id="mThreshold"></p>
+          </aside>
+        </div>
+        <div class="marker-conclusion"><p class="eyebrow">Across donors</p><p id="mConclusion"></p></div>
+      </section>
     </main>
     <footer>
       <span class="foot-brand"><i></i> Spatial proteomics</span
       ><span id="footerMeta"></span
-      ><a
+      ><a id="sourcePaper"
         href="https://doi.org/10.1038/s41592-026-03310-8"
         target="_blank"
         rel="noreferrer"

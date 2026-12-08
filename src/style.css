@@ -916,3 +916,17 @@ main:focus-visible {
   .seg button, .text-btn, .barrow { min-height: 44px; }
   .controls input[type="range"] { height: 30px; }
 }
+#markers { min-height: calc(100svh - 124px); padding: 32px 3.3vw 26px; }
+.marker-stats { margin: 0; font-size: 13px; }
+.marker-stats div { display: flex; justify-content: space-between; padding: 6px 0; gap: 12px; }
+.marker-stats dd { margin: 0; font-family: var(--mono); color: var(--accent); }
+.marker-note { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
+.marker-conclusion { display: grid; grid-template-columns: minmax(100px, 15%) minmax(0, 76ch); gap: 16px; padding: 20px 0 0; }
+.marker-conclusion p { margin: 0; }
+#mScale:before { content: ""; display: inline-block; width: 40px; height: 4px; background: linear-gradient(to right,#49483e,#ac6d4c,#edb47a,#fff0c8); margin: 0 8px 2px 0; }
+@media (max-width: 720px) {
+  #markers { padding: 22px 14px; }
+  .marker-conclusion { display: block; }
+  .marker-conclusion p + p { margin-top: 6px; }
+  nav { gap: clamp(6px, 3.5vw, 22px); }
+}

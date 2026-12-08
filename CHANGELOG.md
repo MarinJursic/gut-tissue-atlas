@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.1.0 · 2026-12-08
+
+Added the eight-donor masked-MUC2 study, linked measurement and prediction maps, nested donor evaluation, shuffled context control, robust-loss follow-up and high-intensity error analysis. Published a reproducible mathematical report, the compact measured dataset, a donor-level figure and the same-bin ablation for the original packing study.
+
+## 1.0.0 · 2026-12-08
+
+Initial repository edition with the Space-map specimen, four-section packing experiment, offline viewer and desktop/mobile inspection. Source revision <code>b93e577</code>.
