@@ -1,8 +1,8 @@
-# Tissue Neighborhood Atlas
+# Gut Tissue Atlas
 
-Explore a measured 3D human duodenum and test whether neighboring cells help predict a masked protein marker in unseen donors. The offline viewer links a cell in a measured field to its prediction, so you can inspect where a model succeeds and where it misses.
+Explore human gut tissue in 3D and test whether nearby cells help predict a protein marker.
 
-**[Download the offline atlas](https://github.com/MarinJursic/tissue-neighborhood-atlas/releases/latest/download/atlas.html)** · [Release history](https://github.com/MarinJursic/tissue-neighborhood-atlas/releases) · [Mathematical methods](docs/mathematics.md) · [Reproduce the results](#reproduce-the-results)
+**[Download the offline atlas](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Release history](https://github.com/MarinJursic/gut-tissue-atlas/releases) · [Mathematical methods](docs/mathematics.md) · [Reproduce the results](#reproduce-the-results)
 
 ![Rotatable Space-map duodenum and section inspector](outputs/desktop.png)
 
