@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#191a17" />
+    <meta
+      name="description"
+      content="Rotate a healthy human duodenum reconstructed from 16 measured sections and compare spatial predictions with held-out cell-profile counts."
+    />
+    <title>Tissue Neighborhood Atlas</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* ATLAS_CSS */
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to viewer</a>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 42 39"
+          width="38"
+          height="38"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path
+            d="m3 14 19-10 17 9-19 10zM3 20l17 9 19-10M3 26l17 9 19-10"
+          /></svg
+        ><span>Tissue Neighborhood Atlas</span>
+      </div>
+      <nav aria-label="Atlas views">
+        <button id="navSpec" aria-pressed="true">Specimen</button
+        ><button id="navExp" aria-pressed="false">Experiment</button
+        ><button id="methodOpen">
+          Methods <span aria-hidden="true">↗</span>
+        </button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="specimen" aria-labelledby="specTitle">
+        <div class="stage">
+          <div class="stage-titles">
+            <p class="eyebrow">
+              <span class="live-dot"></span> Specimen B014-H-a1
+            </p>
+            <h1 id="specTitle">Human duodenum</h1>
+            <p class="subtitle">
+              Healthy tissue <span>·</span> Stanford Space-map
+            </p>
+          </div>
+          <div class="scene" id="scene">
+            <canvas
+              id="cloud"
+              tabindex="0"
+              role="img"
+              aria-label="Three-dimensional cell-profile point cloud. Drag or use arrow keys to rotate. Enter inspects a profile."
+            ></canvas
+            ><canvas id="overlay" aria-hidden="true"></canvas>
+          </div>
+          <div class="stage-bottom">
+            <div>
+              <p class="eyebrow" id="stageLabel">Aligned volume</p>
+              <p id="stageHint">Drag to rotate · Click to inspect</p>
+            </div>
+            <div class="stage-tools">
+              <button id="zoomOut" aria-label="Zoom out">−</button
+              ><button id="zoomIn" aria-label="Zoom in">+</button
+              ><button
+                id="reset"
+                aria-label="Reset camera"
+                title="Reset camera"
+              >
+                ↺
+              </button>
+            </div>
+          </div>
+        </div>
+        <aside aria-label="Specimen inspector">
+          <div class="panel-top">
+            <span class="eyebrow">Specimen inspector</span
+            ><span class="chip">CODEX</span>
+          </div>
+          <div class="controls">
+            <div class="control-head"><label>Projection</label></div>
+            <div class="seg">
+              <button id="volume" aria-pressed="true">3D volume</button
+              ><button id="slice" aria-pressed="false">2D section</button>
+            </div>
+            <div class="control-head">
+              <label for="layer">Serial section</label
+              ><output id="layerOut" for="layer"></output>
+            </div>
+            <input id="layer" type="range" min="1" max="16" value="16" />
+            <div class="range-ends">
+              <span>S01</span><span id="zRead"></span><span>S16</span>
+            </div>
+            <div class="control-head">
+              <label for="encoding">Color field</label>
+            </div>
+            <select id="encoding">
+              <option value="count">Local profile count</option>
+              <option value="depth">Section depth</option>
+            </select>
+            <div class="legend">
+              <i></i>
+              <div><span id="legMin"></span><span id="legMax"></span></div>
+            </div>
+            <div id="spaceWrap" class="spacing">
+              <label for="spacing">Layer spacing</label
+              ><select id="spacing">
+                <option value="spread">Expanded</option>
+                <option value="tight">Compact</option>
+              </select>
+            </div>
+          </div>
+          <div class="profile-block">
+            <p class="eyebrow">Profile inspection</p>
+            <div id="profileText" aria-live="polite"></div>
+            <button id="pick" class="text-btn">
+              Inspect a profile <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <button class="exp-entry" id="openExp">
+            <span
+              ><small>Held-out experiment</small
+              ><strong>Predict local packing</strong></span
+            ><b aria-hidden="true">↗</b>
+          </button>
+        </aside>
+      </section>
+      <section id="experiment" hidden aria-labelledby="expTitle">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">
+              <span class="live-dot"></span> Held-out experiment
+            </p>
+            <h1 id="expTitle">Predicting local packing</h1>
+            <p class="subtitle">
+              How closely can earlier sections predict the number of profiles in
+              each spatial bin?
+            </p>
+          </div>
+          <div class="scoreline">
+            <div><span>Repeat S12</span><strong id="baseScore"></strong></div>
+            <div>
+              <span>Spatial model</span><strong id="modelScore"></strong>
+            </div>
+            <small>Mean absolute error · profiles / bin</small>
+          </div>
+        </div>
+        <div class="experiment-body">
+          <div class="maps">
+            <div class="map-bar">
+              <p class="eyebrow">Linked spatial fields</p>
+              <span id="commonScale"></span>
+            </div>
+            <div class="map-pair">
+              <div class="map-card">
+                <h2>Measured</h2>
+                <canvas
+                  id="truthMap"
+                  tabindex="0"
+                  role="img"
+                  aria-label="Measured count map. Select a bin with the arrow keys or pointer."
+                ></canvas>
+              </div>
+              <div class="map-card">
+                <h2 id="rightMapTitle">Predicted</h2>
+                <canvas
+                  id="fitMap"
+                  tabindex="0"
+                  role="img"
+                  aria-label="Predicted count map. Select a linked bin with the arrow keys or pointer."
+                ></canvas>
+              </div>
+            </div>
+            <div class="map-read">
+              <span id="binCoord"></span
+              ><span id="binValues" aria-live="polite"></span>
+            </div>
+          </div>
+          <aside class="exp-panel">
+            <p class="eyebrow">Evaluation</p>
+            <label for="testSection">Held-out section</label
+            ><select id="testSection"></select
+            ><label for="mapField">Compare with measured</label
+            ><select id="mapField">
+              <option value="model">Spatial model</option>
+              <option value="baseline">Repeat S12 baseline</option>
+              <option value="error">Absolute model error</option>
+            </select>
+            <h3>Error by section</h3>
+            <div class="bar-key">
+              <span>Repeat S12</span><span>Spatial model</span>
+            </div>
+            <div id="bars"></div>
+            <p id="failure"></p>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span class="foot-brand"><i></i> Spatial proteomics</span
+      ><span id="footerMeta"></span
+      ><a
+        href="https://doi.org/10.1038/s41592-026-03310-8"
+        target="_blank"
+        rel="noreferrer"
+        >Source paper ↗</a
+      >
+    </footer>
+    <dialog id="methods">
+      <div class="dialog-top">
+        <p class="eyebrow">Study notes</p>
+        <button id="methodClose" aria-label="Close methods">×</button>
+      </div>
+      <h2>Data &amp; methods</h2>
+      <div id="methodCopy"></div>
+    </dialog>
+    <div id="loadError" role="alert" hidden></div>
+    <script>
+      /* ATLAS_JS */
+    </script>
+  </body>
+</html>

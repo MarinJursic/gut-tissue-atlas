@@ -1,0 +1,136 @@
+{
+  "sourceSha256": "32a1d49cb49e34c4bcd10ea5fa5aee1b5dafccc9a5a1d7a19e61eced3bd023b8",
+  "specimen": "B014-H-a1",
+  "donors": 1,
+  "specimens": 1,
+  "total": 3141469,
+  "displayPerSection": 6000,
+  "grid": 128,
+  "bin": 192,
+  "spacingUm": 5,
+  "sections": [
+    {
+      "section": 1,
+      "z": 0,
+      "profiles": 205565
+    },
+    {
+      "section": 2,
+      "z": 5,
+      "profiles": 208074
+    },
+    {
+      "section": 3,
+      "z": 10,
+      "profiles": 203221
+    },
+    {
+      "section": 4,
+      "z": 15,
+      "profiles": 207801
+    },
+    {
+      "section": 5,
+      "z": 20,
+      "profiles": 204480
+    },
+    {
+      "section": 6,
+      "z": 25,
+      "profiles": 202928
+    },
+    {
+      "section": 7,
+      "z": 30,
+      "profiles": 201787
+    },
+    {
+      "section": 8,
+      "z": 35,
+      "profiles": 197097
+    },
+    {
+      "section": 9,
+      "z": 40,
+      "profiles": 198851
+    },
+    {
+      "section": 10,
+      "z": 45,
+      "profiles": 198806
+    },
+    {
+      "section": 11,
+      "z": 50,
+      "profiles": 195630
+    },
+    {
+      "section": 12,
+      "z": 55,
+      "profiles": 193424
+    },
+    {
+      "section": 13,
+      "z": 60,
+      "profiles": 192132
+    },
+    {
+      "section": 14,
+      "z": 65,
+      "profiles": 192173
+    },
+    {
+      "section": 15,
+      "z": 70,
+      "profiles": 185994
+    },
+    {
+      "section": 16,
+      "z": 75,
+      "profiles": 153506
+    }
+  ],
+  "trainEnd": 12,
+  "maskBins": 4134,
+  "testBins": 16536,
+  "baseline": 11.913582486695695,
+  "model": 11.123268010438093,
+  "changePercent": 6.633726481015878,
+  "scores": [
+    {
+      "section": 13,
+      "horizon": 1,
+      "trainingExamples": 41120,
+      "baseline": 5.649733913884857,
+      "model": 5.480938569237543
+    },
+    {
+      "section": 14,
+      "horizon": 2,
+      "trainingExamples": 36986,
+      "baseline": 7.7583454281567485,
+      "model": 7.4220754206613115
+    },
+    {
+      "section": 15,
+      "horizon": 3,
+      "trainingExamples": 32854,
+      "baseline": 9.21069182389937,
+      "model": 8.556625531385299
+    },
+    {
+      "section": 16,
+      "horizon": 4,
+      "trainingExamples": 28721,
+      "baseline": 25.0355587808418,
+      "model": 23.03343252046822
+    }
+  ],
+  "scaleMax": 169,
+  "hashes": {
+    "profiles.bin": "ae873e3feb7644d80091b574381fabff769afdca258ea2294c66688a558d7a13",
+    "counts.bin": "d12a6ff4ef2ff2f33f30f84e59d3668ae3026fb01662d363d33e9e4c57dbb65e",
+    "predictions.bin": "34604cbcf54f6f59aead47b45d86a19503f39c8e38cc4cd134afc4153dad9bf6",
+    "mask.bin": "56ccb3226bc2a7131d7493b255a3e6ec5e7ba628d4a1a14799371da916b80872"
+  }
+}

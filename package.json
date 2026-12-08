@@ -1,0 +1,21 @@
+{
+  "name": "tissue-neighborhood-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/data.test.mjs",
+    "test:ui": "node tests/browser.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2"
+  }
+}
