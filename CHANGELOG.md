@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 · 2026-12-08
+
+Added a narrated walkthrough of one missed protein signal. The README shows the measured value, both predictions and a transcript, and explains how to inspect similar errors.
+
 ## 1.2.0 · 2026-12-08
 
 The viewer opens on a single measured/predicted MUC2 patch. A swipe divider, cell readout and measured neighborhood graph replace the side-by-side dashboard. Added a silent film and an illustrated, shorter README.

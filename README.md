@@ -1,10 +1,29 @@
 # Gut Tissue Atlas
 
-Slide across a patch of human duodenum to compare measured and predicted **MUC2 protein intensity** in the same cells. Select a cell to see the values and the neighbors used by its model.
+**Can we tell how much of one protein a gut cell contains by looking at its other proteins?** A lab had already measured a protein called **MUC2** in these cells. We hid that measurement from a model, let it make a prediction, then checked its answer against the lab result.
 
-[![Silent demo of the rotating tissue specimen, a swipe across the MUC2 patch, and one selected cell’s neighbors](outputs/showcase.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)
+A researcher can use the atlas to **find where a prediction goes wrong**. Drag the divider over a cell to compare its lab measurement with its prediction. Click the cell to see the two numbers. Under **Prediction settings**, switch between using the cell alone and including its neighbors.
 
-**[Open the offline viewer](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 10-second film](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4) · [Still preview](outputs/desktop.png)
+[![Walkthrough of one gut cell. A strong measured signal turns pale as the divider reveals the prediction. Eight nearby cells appear when the spatial model is selected.](outputs/showcase.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)
+
+**[Watch the 26-second walkthrough with sound](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)** · [Download the offline viewer](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)
+
+**The cell in the video.** We chose a visible miss from donor B006. For cell 582203, the lab measured **2.525**. The cell-only model predicted **−0.006**. Adding eight nearby cells moved the estimate to **0.052**. All three numbers use the same normalized protein-intensity scale. [Source measurements](https://doi.org/10.5061/dryad.pk0p2ngrf)
+
+<details>
+<summary>Read the narration</summary>
+
+Each dot is a cell in human gut tissue. Darker dots held more of a protein called mucin two.
+
+We hid that measurement and asked a model to predict it from nine other proteins.
+
+Watch the circled cell as the divider passes. It turns pale. The model missed a strong signal.
+
+Now the model uses eight nearby cells, too. Its estimate for this cell barely changes.
+
+Across eight people, adding neighbors helped in only three.
+
+</details>
 
 ## Did nearby cells help predict MUC2?
 

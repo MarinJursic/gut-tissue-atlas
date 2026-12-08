@@ -8,6 +8,6 @@ Nearby cells improved the primary MUC2 prediction in three of eight held-out don
 
 ## What the film shows
 
-The opening shot rotates a separate Space-map specimen built from 16 aligned sections from one donor. The next shot shows the MUC2 comparison and the selected cell’s nearest neighbors. The dots mark measured positions. Lines show the cells whose other protein intensities go into the local average.
+One dot is one cell. The 26-second walkthrough follows cell 582203 in a healthy duodenum patch from donor B006. The lab measured a strong MUC2 signal of 2.525 normalized units. Sliding the divider reveals a cell-only estimate of −0.006. Including the eight nearest cells moves that estimate to 0.052. This deliberately chosen example shows how someone can inspect a model error. The eight-donor comparison above covers all 14,400 scored cells.
 
 The Space-map study separately tested forecasts of cell packing in four deeper sections. The spatial model averaged 11.12 profiles/bin absolute error, compared with 11.91 for repeating the last section. The full stack had already been registered. Geometry adapted from Han et al., Supplementary Dataset 2, under CC BY 4.0. [Paper](https://doi.org/10.1038/s41592-026-03310-8) · [Stanford release](https://snyderlabs.stanford.edu/spacemap/) · [License](https://creativecommons.org/licenses/by/4.0/)

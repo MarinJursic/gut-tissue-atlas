@@ -35,10 +35,14 @@ The compact-data verifier refits the marker models, changes held-out targets to 
 
 ## Record the film
 
-With the viewer built and Chromium installed, run the command below. FFmpeg must support H.264 and animated WebP. Set `FFMPEG` to the executable path if it is outside your shell path.
+With the viewer built and Chromium installed, run the command below. FFmpeg needs H.264, AAC, FLAC and animated WebP support. Set `FFMPEG` to the executable path if it is outside your shell path.
 
 ```sh
 CHROME_CHANNEL=chromium node scripts/record-showcase.mjs
 ```
 
-Playwright rotates the 3D specimen, cuts to the independent marker patch, moves the comparison divider and selects a cell. It records only the live specimen and patch. The outputs are a silent 960 × 540 MP4 and a smaller looping WebP for the README.
+Playwright opens the real MUC2 patch for donor B006, selects cell 582203, drags the comparison divider and switches from the cell-only model to the neighborhood model. The script compares both on-screen predictions with the scored rows and checks that eight neighbors appear. It captures the field at 960 × 540 and adds a camera crop and a pointer showing the actual mouse events.
+
+The original 26-second narration is stored as lossless audio in `scripts/media/walkthrough.flac`. It was synthesized locally with Kokoro v1.0, using the af_heart voice at speed 1.04. The audio ships with the recording script so the video can be rebuilt offline. [Voice model](https://huggingface.co/hexgrad/Kokoro-82M) · [ONNX conversion](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
+
+The MP4 carries the voiceover. The looping WebP preview is silent. The README includes the transcript and the selected cell’s three values.
