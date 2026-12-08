@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 · 2026-12-08
+
+The viewer opens on a single measured/predicted MUC2 patch. A swipe divider, cell readout and measured neighborhood graph replace the side-by-side dashboard. Added a silent film and an illustrated, shorter README.
+
 ## 1.1.0 · 2026-12-08
 
 Added the eight-donor masked-MUC2 study, linked measurement and prediction maps, nested donor evaluation, shuffled context control, robust-loss follow-up and high-intensity error analysis. Published a reproducible mathematical report, the compact measured dataset, a donor-level figure and the same-bin ablation for the original packing study.

@@ -1,6 +1,6 @@
 {
-  "name": "tissue-neighborhood-atlas",
-  "version": "1.1.0",
+  "name": "gut-tissue-atlas",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,6 @@
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
-    "@fontsource/instrument-serif": "5.3.1",
     "@playwright/test": "1.65.2",
     "esbuild": "0.28.2"
   }

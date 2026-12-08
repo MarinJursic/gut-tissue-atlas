@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 const study = JSON.parse(await readFile("public/data/study.json", "utf8"));
 const decode = async (name, Type) => {
@@ -44,18 +45,18 @@ async function open(w, h, mobile = false) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.goto(src);
-  await page.locator("#cloud[data-rendered]").waitFor();
+  await page.locator("#markerField").waitFor();
   await page.evaluate(() => document.fonts.ready);
   await frame(page);
-  const drawn = await page.locator("#cloud").evaluate((c) => {
-    const pixels = c
-      .getContext("2d")
-      .getImageData(0, 0, c.width, c.height).data;
-    let occupied = 0;
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) occupied++;
-    return occupied;
-  });
-  assert.ok(drawn > 2000, "Visible specimen pixels at width " + w);
+  assert.ok(
+    await page.locator("#markerField").evaluate((c) => {
+      const p = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let occupied = 0;
+      for (let i = 3; i < p.length; i += 4) if (p[i]) occupied++;
+      return occupied > 2000;
+    }),
+    "The patch contains visible measured positions at width " + w,
+  );
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -105,7 +106,7 @@ const marker = JSON.parse(
 const markerRows = await decode("marker-predictions.bin", Float32Array);
 async function inspectMarker(page, donor, model) {
   const match = (await page.locator("#mId").innerText()).match(
-    /(B\d+) \/ CELL (\d+)/,
+    /(B\d+) \/ Cell (\d+)/,
   );
   assert.equal(match[1], donor);
   const width = marker.columns.length;
@@ -125,18 +126,100 @@ async function inspectMarker(page, donor, model) {
   );
   const fold = marker.folds.find((f) => f.donor === donor);
   assert.equal(
-    await page.locator("#mMae").innerText(),
+    await page.locator("#mMae").textContent(),
     fold.mae[model].toFixed(3),
   );
 }
 
+const sourceRows = gunzipSync(
+  await readFile("public/data/marker-patches.csv.gz"),
+)
+  .toString()
+  .trim()
+  .split("\n")
+  .slice(1)
+  .map((line) => {
+    const [donor, id, x, y, core] = line.split(",", 5);
+    return { donor, id: +id, x: +x, y: +y, core: +core };
+  });
+async function checkNeighbors(p, donor, model) {
+  const id = Number((await p.locator("#mId").textContent()).split(" ").at(-1));
+  const rows = sourceRows.filter((r) => r.donor === donor);
+  const cell = rows.find((r) => r.id === id);
+  const k = marker.folds.find((f) => f.donor === donor).tuning[model]?.k || 0;
+  const ids = rows
+    .filter((r) => r.id !== id)
+    .sort((a, b) => {
+      const d = (r) => (r.x - cell.x) ** 2 + (r.y - cell.y) ** 2;
+      return d(a) - d(b) || a.id - b.id;
+    })
+    .slice(0, k)
+    .map((r) => r.id);
+  assert.equal(
+    await p.locator("#markerField").getAttribute("data-neighbors"),
+    ids.join(","),
+  );
+}
+async function settings(p, name) {
+  await p.locator('[data-dialog="' + name + '"]').click();
+}
+async function closeDialog(p) {
+  await p.keyboard.press("Escape");
+}
+
 try {
   const p = await open(1440, 900);
-  await expect(p.locator("#volume")).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator("#cellDetail")).toBeHidden();
+  await expect(p.locator("#navMarker")).toHaveAttribute("aria-pressed", "true");
   if (capture) await p.screenshot({ path: output + "/desktop.png" });
-  const canvas = p.locator("#cloud"),
-    snap = async () => digest(await canvas.screenshot());
-  const initial = await snap(),
+  const divider = p.locator("#divider"),
+    patch = p.locator("#markerField");
+  const rect = await patch.boundingBox();
+  const drag = async (fraction) => {
+    const d = await divider.boundingBox();
+    await p.mouse.move(d.x + d.width / 2, d.y + d.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(
+      rect.x + rect.width * fraction,
+      rect.y + rect.height / 2,
+      { steps: 8 },
+    );
+    await p.mouse.up();
+  };
+  await drag(0.28);
+  await expect(divider).toHaveAttribute("aria-valuenow", "28");
+  await divider.focus();
+  await p.keyboard.press("Home");
+  const inferred = digest(await patch.screenshot());
+  await p.keyboard.press("End");
+  assert.notEqual(digest(await patch.screenshot()), inferred);
+  await p.keyboard.press("ArrowLeft");
+  await expect(divider).toHaveAttribute("aria-valuenow", "98");
+  await drag(0.68);
+  await patch.press("Enter");
+  await inspectMarker(p, "B006", "spatial");
+  await checkNeighbors(p, "B006", "spatial");
+  if (capture) {
+    await patch.evaluate((c) => c.blur());
+    await p.screenshot({ path: output + "/marker-study.png" });
+  }
+  await settings(p, "markerSettings");
+  await p.locator("#mModel").selectOption("cell");
+  await closeDialog(p);
+  await inspectMarker(p, "B006", "cell");
+  await checkNeighbors(p, "B006", "cell");
+  await p.locator("#mDonor").selectOption("B004");
+  await expect(p.locator("#cellDetail")).toBeHidden();
+  await patch.press("ArrowRight");
+  await inspectMarker(p, "B004", "cell");
+  await patch.press("Escape");
+  await expect(p.locator("#cellDetail")).toBeHidden();
+  await p.locator("#navSpec").click();
+  const canvas = p.locator("#cloud");
+  await p.locator("#cloud[data-rendered]").waitFor();
+  if (capture) await p.screenshot({ path: output + "/specimen.png" });
+  const snap = async () => digest(await canvas.screenshot());
+  const before = await snap(),
     r = await canvas.boundingBox(),
     x = r.x + r.width * 0.5,
     y = r.y + r.height * 0.5;
@@ -145,22 +228,23 @@ try {
   await p.mouse.move(x + 55, y + 22, { steps: 5 });
   await p.mouse.up();
   await frame(p);
-  assert.notEqual(await snap(), initial);
-  await canvas.focus();
-  const beforeKeyboard = await snap();
-  await p.keyboard.press("ArrowRight");
+  assert.notEqual(await snap(), before);
+  const rotated = await snap();
+  await canvas.press("ArrowRight");
   await frame(p);
-  assert.notEqual(await snap(), beforeKeyboard);
-  await p.mouse.click(x, y);
+  assert.notEqual(await snap(), rotated);
+  await canvas.press("Enter");
   await inspectProfile(p);
+  await settings(p, "specSettings");
   await p.locator("#spacing").selectOption("tight");
-  await frame(p);
+  await closeDialog(p);
   await p.locator("#slice").click();
   await p.locator("#layer").fill("7");
+  await settings(p, "specSettings");
   await p.locator("#encoding").selectOption("depth");
   await expect(p.locator("#legMax")).toHaveText("75 µm");
-  await canvas.focus();
-  await p.keyboard.press("Enter");
+  await closeDialog(p);
+  await canvas.press("Enter");
   await inspectProfile(p);
   await expect(p.locator("#profileText")).toContainText("S07");
   await p.locator("#zoomIn").click();
@@ -169,89 +253,81 @@ try {
   await p.locator("#reset").click();
   await frame(p);
   assert.notEqual(await snap(), zoomed);
-  await p.locator("#openExp").click();
+  await p.locator("#navExp").click();
+  await settings(p, "packingSettings");
   await expect(p.locator("#baseScore")).toHaveText(study.baseline.toFixed(2));
   await expect(p.locator("#modelScore")).toHaveText(study.model.toFixed(2));
   await p.locator('.barrow[data-section="16"]').click();
+  await closeDialog(p);
   await mapValues(p, 16, "model");
-  await p.locator("#truthMap").focus();
-  await p.keyboard.press("ArrowRight");
+  await p.locator("#truthMap").press("ArrowRight");
   await mapValues(p, 16, "model");
   if (capture) {
-    await p.locator("#testSection").focus();
+    await p.locator("#truthMap").evaluate((c) => c.blur());
     await p.screenshot({ path: output + "/experiment.png" });
   }
   for (const field of ["baseline", "error"]) {
+    await settings(p, "packingSettings");
     await p.locator("#mapField").selectOption(field);
+    await closeDialog(p);
     await mapValues(p, 16, field);
   }
   await p.locator("#testSection").selectOption("14");
   await mapValues(p, 14, "error");
   await p.locator("#methodOpen").click();
-  await expect(p.locator("dialog")).toBeVisible();
-  await p.keyboard.press("Escape");
-  await expect(p.locator("dialog")).toBeHidden();
+  await expect(p.locator("#methods")).toBeVisible();
+  await closeDialog(p);
   await expect(p.locator("#methodOpen")).toBeFocused();
-  await p.locator("#navMarker").click();
-  await expect(p.locator("#mCell")).toHaveText(marker.macroMae.cell.toFixed(3));
-  await inspectMarker(p, "B004", "spatial");
-  await p.locator("#mDonor").selectOption("B006");
-  await inspectMarker(p, "B006", "spatial");
-  await p.locator("#mObserved").click({ position: { x: 100, y: 110 } });
-  const previous = await p.locator("#mId").innerText();
-  await p.keyboard.press("ArrowRight");
-  assert.notEqual(await p.locator("#mId").innerText(), previous);
-  await inspectMarker(p, "B006", "spatial");
-  if (capture)
-    await p.screenshot({ path: output + "/marker-study.png", fullPage: true });
-  for (const key of Object.keys(marker.macroMae)) {
-    await p.locator("#mModel").selectOption(key);
-    await inspectMarker(p, "B006", key);
-  }
+  await p.goBack();
+  await expect(p.locator("#specimen")).toBeVisible();
   await p.close();
   const mobile = await open(390, 844, true);
+  if (capture)
+    await mobile.screenshot({ path: output + "/mobile.png", fullPage: true });
+  await mobile.locator("#mDonor").selectOption("B012");
+  const m = await mobile.locator("#markerField").boundingBox();
+  // Tap a measured centroid from the source using the renderer's isotropic viewport transform.
+  const xyz = sourceRows.filter((r) => r.donor === "B012" && r.core);
+  const xx = xyz.map((p) => p.x),
+    yy = xyz.map((p) => p.y);
+  const dx = Math.max(...xx) - Math.min(...xx),
+    dy = Math.max(...yy) - Math.min(...yy),
+    scale = Math.min((m.width - 18) / dx, (m.height - 18) / dy);
+  const pick = xyz.find((a) => a.x < Math.min(...xx) + 0.4 * dx);
+  await mobile.touchscreen.tap(
+    m.x + (m.width - dx * scale) / 2 + (pick.x - Math.min(...xx)) * scale,
+    m.y + (m.height - dy * scale) / 2 + (pick.y - Math.min(...yy)) * scale,
+  );
+  await inspectMarker(mobile, "B012", "spatial");
+  await checkNeighbors(mobile, "B012", "spatial");
+  await mobile.locator("#navSpec").click();
   await expect(mobile.locator("#slice")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  const box = await mobile.locator("#cloud").boundingBox();
-  await mobile.touchscreen.tap(
-    box.x + box.width * 0.5,
-    box.y + box.height * 0.5,
-  );
+  await mobile.locator("#cloud[data-rendered]").waitFor();
+  await mobile.locator("#cloud").press("Enter");
   await inspectProfile(mobile);
-  if (capture)
-    await mobile.screenshot({ path: output + "/mobile.png", fullPage: true });
   await mobile.locator("#navExp").click();
   await mapValues(mobile, 13, "model");
-  assert.equal(
-    await mobile.evaluate(
-      () => document.documentElement.scrollWidth > innerWidth,
-    ),
-    false,
-  );
-  await mobile.locator("#navMarker").click();
-  await mobile.locator("#mDonor").selectOption("B012");
-  await mobile.locator("#mInferred").tap();
-  await inspectMarker(mobile, "B012", "spatial");
   await mobile.close();
   for (const width of [320, 768, 1024]) {
     const p = await open(width, 800);
-    await p.locator("#navExp").click();
-    assert.equal(
-      await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
-      false,
-    );
-    await p.locator("#navMarker").click();
-    assert.equal(
-      await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
-      false,
-    );
+    for (const id of ["navSpec", "navExp", "navMarker"]) {
+      await p.locator("#" + id).click();
+      await frame(p);
+      assert.equal(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+    }
     await p.close();
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Verified rotation, picking, section controls, keyboard, touch, linked data, errors, focus and five viewport widths.",
+    "Verified divider, measured and predicted values, nearest-neighbor IDs, specimen controls, packing errors, touch, keyboard and five widths.",
   );
 } finally {
   await browser.close();

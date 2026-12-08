@@ -40,7 +40,7 @@ function initialize() {
     tilt: 1.36,
     zoom: 1,
   };
-  let view = "specimen";
+  let view = "markers";
   const scene = pointScene($("cloud"), $("overlay"), data, s, (i) => {
     s.selected = i;
     update();
@@ -58,14 +58,11 @@ function initialize() {
       "aria-valuetext",
       `Section ${s.layer}, relative depth ${z} micrometers`,
     );
-    $("zRead").textContent = z + " µm";
+
     $("spaceWrap").hidden = flat;
     $("legMin").textContent = s.encoding === "depth" ? "0 µm" : "0";
     $("legMax").textContent =
       s.encoding === "depth" ? "75 µm" : study.scaleMax + "+ profiles / bin";
-    $("stageLabel").textContent = flat
-      ? `Section ${sid(s.layer)}`
-      : `Aligned volume · ${s.layer} ${s.layer === 1 ? "section" : "sections"}`;
     $("stageHint").textContent = flat
       ? `${z} µm depth · Select a point to inspect`
       : "Drag to rotate · Click to inspect";
@@ -75,12 +72,8 @@ function initialize() {
         ? "Two-dimensional section. Click to inspect a profile, or use Enter and arrow keys."
         : "Three-dimensional cell-profile point cloud. Drag or use arrow keys to rotate. Enter inspects a profile.",
     );
-    if (s.selected === null) {
-      $("profileText").textContent =
-        "Select a point to read its source row, position and local count.";
-      $("pick").innerHTML =
-        'Inspect a profile <span aria-hidden="true">↗</span>';
-    } else {
+    $("profileText").hidden = s.selected === null;
+    if (s.selected !== null) {
       const i = s.selected,
         sec = Math.floor(i / study.displayPerSection) + 1;
       const x = data.profiles[i * 3] / 16,
@@ -93,9 +86,11 @@ function initialize() {
       $("pick").innerHTML = 'Next profile <span aria-hidden="true">→</span>';
     }
     $("footerMeta").textContent =
-      view === "markers" ? "14,400 scored cells · 8 duodenum sections · 8 donors" : view === "experiment"
-        ? maps.footer()
-        : `${fmt(study.displayPerSection * (flat ? 1 : s.layer))} displayed profiles · ${study.sections.length} source sections · 1 donor`;
+      view === "markers"
+        ? "1,800 cells per patch · 8 donors"
+        : view === "experiment"
+          ? maps.footer()
+          : `${fmt(study.displayPerSection * (flat ? 1 : s.layer))} displayed profiles · ${study.sections.length} source sections · 1 donor`;
     scene.draw();
   }
   function show(name) {
@@ -105,7 +100,6 @@ function initialize() {
     $("specimen").hidden = name !== "specimen";
     $("markers").hidden = !isMarker;
     $("navMarker").setAttribute("aria-pressed", String(isMarker));
-    $("sourcePaper").href = isMarker ? "https://doi.org/10.1038/s41586-023-05915-x" : "https://doi.org/10.1038/s41592-026-03310-8";
     $("experiment").hidden = !exp;
     $("navSpec").setAttribute("aria-pressed", String(name === "specimen"));
     $("navExp").setAttribute("aria-pressed", String(exp));
@@ -141,16 +135,32 @@ function initialize() {
   $("zoomIn").onclick = () => scene.zoom(1.22);
   $("zoomOut").onclick = () => scene.zoom(1 / 1.22);
   $("reset").onclick = () => scene.reset();
-  $("pick").onclick = () => scene.pickCenter();
-  $("navExp").onclick = () => show("experiment");
-  $("navMarker").onclick = () => show("markers");
-  $("navSpec").onclick = () => show("specimen");
-  $("openExp").onclick = () => {
-    show("experiment");
-    $("navExp").focus();
+  $("pick").onclick = () => {
+    $("specSettings").close();
+    scene.pickCenter();
+    $("cloud").focus();
   };
+  const routes = { muc2: "markers", tissue: "specimen", packing: "experiment" };
+  document.querySelector(".skip").onclick = (event) => {
+    event.preventDefault();
+    $("main").focus();
+  };
+  function route() {
+    show(routes[location.hash.slice(1)] || "markers");
+  }
+  for (const [id, hash] of [
+    ["navMarker", "muc2"],
+    ["navSpec", "tissue"],
+    ["navExp", "packing"],
+  ]) {
+    $(id).onclick = () => {
+      location.hash = hash;
+    };
+  }
+  window.addEventListener("hashchange", route);
   $("methodCopy").innerHTML = `
-    <h3>Masked MUC2 in eight donors</h3><p>The marker study uses separate 2D CODEX sections published by Hickey et al. One 1,800-cell duodenum patch per donor is evaluated using models trained on the other seven donors. Inputs are nine other measured protein markers, with optional means over 8 or 24 neighboring cells. MUC2 and annotation labels are excluded from all inputs. Model selection uses inner donor holdouts. The source supplies tissue-normalized fluorescence in z units. A fixed-scale smooth absolute loss is an exploratory follow-up. <a href="https://doi.org/10.5061/dryad.pk0p2ngrf" target="_blank" rel="noreferrer">CC0 source data</a>.</p>
+    <h3>Masked MUC2 in eight donors</h3><p>The marker study uses separate 2D CODEX sections published by Hickey et al. One 1,800-cell duodenum patch per donor is evaluated using models trained on the other seven donors. Inputs are nine other measured protein markers, with optional means over 8 or 24 neighboring cells. MUC2 and annotation labels are excluded from all inputs. Lines around a selected cell show the neighbors used by its spatial model. Color uses a shared training-derived scale. Select a cell to read its unclipped values. Model selection uses inner donor holdouts. The source supplies tissue-normalized fluorescence in z units. A fixed-scale smooth absolute loss is an exploratory follow-up. <a href="https://doi.org/10.5061/dryad.pk0p2ngrf" target="_blank" rel="noreferrer">CC0 source data</a>.</p>
+    <p>The cell-only and neighborhood models averaged 0.3027 and 0.3007 mean absolute error across donors. Neighbors helped in three of eight donors. A constant training median scored 0.1981. <a href="https://doi.org/10.1038/s41586-023-05915-x">Source paper</a>.</p>
     <h3>One duodenum, sixteen sections</h3><p>Han et al. imaged healthy human duodenum block B014-H-a1 from one donor with CODEX on an Akoya PhenoCycler-Fusion 2.0 at 40×. Space-map registered the serial sections. A dot marks a segmented profile. Adjacent sections can intersect the same physical cell.</p>
     <h3>Geometry and color</h3><p>Supplementary Dataset 2 contains ${fmt(study.total)} profiles. The viewer samples ${fmt(study.displayPerSection)} per section. X and Y use aligned image coordinates in registration pixels. Section centers are 5 µm apart, relative to S01. Both 3D spacing settings exaggerate depth for inspection. Lateral physical calibration is unavailable in this table.</p>
     <p>Local count uses every source profile in a ${study.bin} × ${study.bin} pixel bin. Section depth and count are the available color fields. The count scale saturates at the training 99th percentile. Volume shading adds a depth cue. The coordinate file contains no per-cell protein-marker intensities.</p>
@@ -159,21 +169,25 @@ function initialize() {
     <h3>Scope and reuse</h3><p>One registered specimen supports a within-block comparison. Section bins are spatially correlated. Alignment used the published full stack. Section loss, deformation and segmentation can affect counts. This experiment evaluates morphology after registration.</p>
     <p>Geometry adapted from Rongduo Han et al., <em>Space-map</em> (2026), Supplementary Dataset 2. Changes include sampling, quantization, aggregation and predictions. The results are based in part on data generated by the NIH Human BioMolecular Atlas Program.</p>
     <p><a href="https://doi.org/10.1038/s41592-026-03310-8" target="_blank" rel="noreferrer">Paper</a> · <a href="https://snyderlabs.stanford.edu/spacemap/" target="_blank" rel="noreferrer">Stanford release</a> · <a href="https://doi.org/10.35079/HBM632.RMQV.469" target="_blank" rel="noreferrer">HuBMAP collection</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>`;
-  $("methodOpen").onclick = () => $("methods").showModal();
-  $("methodClose").onclick = () => $("methods").close();
-  $("methods").onclick = (e) => {
-    if (e.target === $("methods")) {
-      const r = $("methods").getBoundingClientRect();
+  $("methodOpen").dataset.dialog = "methods";
+  document.querySelectorAll("[data-dialog]").forEach((button) => {
+    button.onclick = () => $(button.dataset.dialog).showModal();
+  });
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.querySelector(".close").onclick = () => dialog.close();
+    dialog.onclick = (event) => {
+      if (event.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
       if (
-        e.clientX < r.left ||
-        e.clientX > r.right ||
-        e.clientY < r.top ||
-        e.clientY > r.bottom
+        event.clientX < r.left ||
+        event.clientX > r.right ||
+        event.clientY < r.top ||
+        event.clientY > r.bottom
       )
-        $("methods").close();
-    }
-  };
-  update();
+        dialog.close();
+    };
+  });
+  route();
 }
 try {
   initialize();

@@ -57,9 +57,9 @@ jobs:
           npm ci
           npm run build
           mkdir -p "$RUNNER_TEMP/atlas-release"
-          cp outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
+          cp outputs/showcase.mp4 outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
           cd "$RUNNER_TEMP/atlas-release"
-          sha256sum atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
+          sha256sum showcase.mp4 atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Tissue Neighborhood Atlas $tag" --notes-file "$GITHUB_WORKSPACE/$notes" \
-            atlas.html marker-benchmark.png marker-study.json SHA256SUMS
+            --title "Gut Tissue Atlas $tag" --notes-file "$GITHUB_WORKSPACE/$notes" \
+            showcase.mp4 atlas.html marker-benchmark.png marker-study.json SHA256SUMS

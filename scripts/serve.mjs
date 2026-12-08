@@ -19,5 +19,5 @@ createServer(async (req, res) => {
   });
   res.end(await readFile(page));
 }).listen(port, "127.0.0.1", () =>
-  console.log(`Tissue Neighborhood Atlas at http://127.0.0.1:${port}/`),
+  console.log(`Gut Tissue Atlas at http://127.0.0.1:${port}/`),
 );

@@ -60,12 +60,8 @@ Python checks every displayed point against the source row and verifies that rep
 
 The array format is little-endian. `profiles.bin` contains section-major uint32 triples of scaled X, scaled Y and source row. `counts.bin` contains sixteen row-major uint16 grids. `predictions.bin` contains four float32 grids and `mask.bin` contains one uint8 grid. The manifest records per-section counts, all scores and file hashes. [Study manifest](../public/data/study.json)
 
-## Design references and assets
+## Viewer design and assets
 
-The museum collection suggested a large rotatable object with its identifier nearby. Cellora informed the quiet inspector and warm type on charcoal. Designed Cells informed depth lighting, which here follows the measured point cloud. Vitessce provided a closer scientific interaction reference for two maps sharing one location and color field. All specimen imagery is rendered from the published coordinates. Instrument Serif and DM Sans are bundled under the SIL Open Font License 1.1. The portable file embeds both font notices. [Online Collection](https://www.awwwards.com/sites/online-collection) · [Cellora](https://dribbble.com/shots/27536220-Cellora-Scientific-Research-Platform-UI-Design) · [Designed Cells](https://dribbble.com/shots/26682784-Designed-Cells-Emotional-3D-Website) · [Vitessce](https://vitessce.io/docs/components/)
+The personal Cortex viewer informed the pale stage, the large specimen and the controls placed at the edges. Qatar Museums’ Online Collection informed the framing around a single object. Designed Cells informed the slow turn in the film. Cellora provided a reference for keeping scientific labels short. All atlas visuals come from measured data. DM Sans is bundled under the SIL Open Font License 1.1. [Cortex](https://cortex-next.vercel.app/) · [Online Collection](https://www.awwwards.com/sites/online-collection) · [Designed Cells](https://dribbble.com/shots/26682784-Designed-Cells-Emotional-3D-Website) · [Cellora](https://dribbble.com/shots/27536220-Cellora-Scientific-Research-Platform-UI-Design)
 
-[Experiment screenshot](../outputs/experiment.png) · [Mobile screenshot](../outputs/mobile.png) · [Reusable product and study summary](../outputs/study-notes.md)
-
-## Interface verification
-
-The atlas browser suite exercises specimen and marker inspection at 320, 390, 768, 1024 and 1440 CSS pixels. The general design-taste landing-page checker flags 16 items on the specimen screen. They concern the full-width workspace, alignment to a shared page wrapper, the specimen title, a compact status footer and a sales call to action. The scientific viewer keeps the specimen and its controls together in this workspace.
+[3D specimen](../outputs/specimen.png) · [Mobile patch](../outputs/mobile.png) · [Product and study summary](../outputs/study-notes.md)

@@ -1,74 +1,48 @@
 # Gut Tissue Atlas
 
-Explore human gut tissue in 3D and test whether nearby cells help predict a protein marker.
+Slide across a patch of human duodenum to compare measured and predicted **MUC2 protein intensity** in the same cells. Select a cell to see the values and the neighbors used by its model.
 
-**[Download the offline atlas](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Release history](https://github.com/MarinJursic/gut-tissue-atlas/releases) · [Mathematical methods](docs/mathematics.md) · [Reproduce the results](#reproduce-the-results)
+[![Silent demo of the rotating tissue specimen, a swipe across the MUC2 patch, and one selected cell’s neighbors](outputs/showcase.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)
 
-![Rotatable Space-map duodenum and section inspector](outputs/desktop.png)
+**[Open the offline viewer](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 10-second film](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4) · [Still preview](outputs/desktop.png)
 
-## Does a cell's neighborhood help?
+## Did nearby cells help predict MUC2?
 
-The MUC2 study masks one measured CODEX protein-marker intensity. For each of eight donors, seven donors train the model and the eighth supplies a held-out 1,800-cell duodenum patch. Both primary models see nine other markers from each cell. The spatial model also sees the same nine markers averaged over nearby cells. Nested donor holdouts select the ridge penalty and neighborhood size.
+Only in **3 of 8 donors**. Adding neighbors slightly improved the average for the primary model. A simpler approach, predicting the median MUC2 value from the training donors for every cell, was more accurate overall.
 
-| Model | Held-out mean absolute error |
+| Prediction | Average error ↓ |
 | --- | ---: |
-| Training median | 0.19811 |
-| Linear ridge, cell only / with neighbors | 0.29532 / 0.30601 |
-| **Additive ridge, cell only / with neighbors** | **0.30271 / 0.30066** |
-| Additive ridge, shuffled neighbors | 0.31326 |
-| Exploratory matched squared loss, cell only / with neighbors | 0.30470 / 0.31815 |
-| Exploratory robust loss, cell only / with neighbors | 0.19308 / 0.19305 |
+| Training median | 0.1981 |
+| Cell’s nine other markers | 0.3027 |
+| Same markers + neighborhood averages | 0.3007 |
+| Shuffled neighborhoods | 0.3133 |
 
-Errors are in the source's tissue-normalized fluorescence z units, averaged equally over donors. In the primary comparison the spatial model improved in **3 of 8 donors**. Both primary models lost to the training median. Leaving out the largest positive donor effect reverses the average neighborhood gain. Changing the training objective in a follow-up brought both robust models to about 0.193. Within this cohort the results provide little evidence for a dependable gain from neighbors.
+Each donor contributed one patch of 1,800 cells. The table shows mean absolute error in fluorescence z units, giving each donor equal weight. In an exploratory follow-up, a loss function less sensitive to large errors scored **0.1931** with or without neighbors. It reused the same eight donors. [Donor-by-donor figure](outputs/marker-benchmark.png) · [Math and full results](docs/mathematics.md)
 
-![Mean errors for all models and signed neighborhood gains by held-out donor](outputs/marker-benchmark.png)
+## How it works
 
-The **MUC2** tab shows both spatial fields on the same training-derived scale. Change the donor or model, then select a cell in either map. The numeric readouts retain the full measured and predicted values. The inspector reports error for high measured MUC2 separately. [Study view](outputs/marker-study.png) · [Protocol](docs/marker-protocol.md) · [Derivation, diagnostics and limitations](docs/mathematics.md) · [Every fold and candidate](public/data/marker-study.json)
+Seven donors train the models. The eighth supplies new cells for scoring. Each donor takes a turn. MUC2 stays hidden from every input, including neighbors.
 
-## Does an earlier section predict deeper tissue packing?
+```text
+Nine other markers in a cell
+  |
+  +-- Use the cell alone ---------> prediction A --+
+  |                                                |
+  +-- Add nearby marker averages -> prediction B --+--> score both against
+                                                       measured MUC2
+```
 
-The **Specimen** and **Packing** tabs use one separate Space-map donor. Rotate 96,000 source-linked profiles sampled from 3,141,469 profiles in 16 serial sections. Inspect a source row, switch to a 2D section, or scrub through depth. Phones open in 2D.
+[Study protocol](docs/marker-protocol.md)
 
-Four deeper sections were held out together. Mean absolute error was **11.91 profiles/bin** for repeating the last section, **11.52** for a fitted model using the same bin in two earlier sections, and **11.12** with the eight surrounding bins added. Error was highest in section 16. The published registration used the full stack. This is a within-specimen packing study. The eight-donor MUC2 study uses independent 2D sections and does not replicate this forecast. [Packing methods and provenance](docs/geometry.md) · [Packing ablation](public/data/packing-ablation.json) · [Linked packing maps](outputs/experiment.png) · [Mobile inspector](outputs/mobile.png)
+## What does the 3D view show?
 
-## Run the viewer
+A separate Space-map specimen supplies 16 aligned sections from one donor. Rotate 96,000 measured cell profiles or inspect a single section. In four held-out sections, the packing error was **11.91 profiles/bin** when repeating the last section, **11.52** using the same bin in two earlier sections, and **11.12** when adding nearby bins. The result applies to this registered specimen. [Section results and limitations](docs/geometry.md)
 
-Download the release's **atlas.html** and open it directly in a modern browser. It contains the data, code and fonts and runs offline. To serve the source checkout locally, use Node 22 or later.
+## Run it
 
-~~~sh
-npm ci
-npm start
-~~~
+Open the downloaded **atlas.html** in a browser. For local development with Node 22 or later, run `npm ci && npm start` and open [localhost:48327](http://127.0.0.1:48327/). [Rebuild the data, test the viewer, or record the film](docs/reproduce.md)
 
-Open [the viewer on this computer](http://127.0.0.1:48327/). Use the arrow keys on the specimen to rotate and Enter to inspect a point. Use left and right on a marker map to step through matched cells. Select **Methods** for the sources and units in the viewer.
+## Sources
 
-## Reproduce the results
-
-The repository includes the measured marker subset, scored rows, aggregate grids and forecasts. A compact-data verification requires Python 3.12 and Node 22+. It refits the marker benchmark while intervening on held-out targets, checks the numerical solver, and independently recomputes displayed scores.
-
-~~~sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r analysis/requirements.txt
-python analysis/verify_markers.py
-npm ci
-npm test
-npm run build
-npx playwright install chromium
-CHROME_CHANNEL=chromium npm run test:ui
-~~~
-
-To regenerate the research artifacts, run the commands below. The first command retrieves the checksum-pinned duodenum records from the public Hickey archive (about 419 MB). The Space-map rebuild retrieves its 49 MB member. Source caches stay in ignored local storage. The later fits use only the packaged subset or count grids.
-
-~~~sh
-python analysis/marker_source.py
-python analysis/marker_benchmark.py
-python analysis/marker_figure.py
-python analysis/rebuild.py
-python analysis/packing_ablation.py
-python analysis/verify.py
-python analysis/verify_markers.py
-npm test && npm run build
-~~~
-
-The source and prediction hashes identify the shipped edition. Verification of a model refit uses numerical tolerances for platform-dependent floating-point operations. [Data revisions and formats](docs/data.md) · [Repository and data rights](NOTICE.md) · [Citation](CITATION.cff) · [Changelog](CHANGELOG.md)
+- MUC2 and the other protein measurements come from Hickey et al.’s CODEX intestine study. The deposited data are CC0. [Paper](https://doi.org/10.1038/s41586-023-05915-x) · [Dryad dataset](https://doi.org/10.5061/dryad.pk0p2ngrf)
+- The 3D coordinates come from Han et al.’s Space-map Supplementary Dataset 2, adapted under CC BY 4.0. [Paper](https://doi.org/10.1038/s41592-026-03310-8) · [Stanford release](https://snyderlabs.stanford.edu/spacemap/) · [Attribution and licenses](NOTICE.md)

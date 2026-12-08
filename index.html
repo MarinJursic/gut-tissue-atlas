@@ -3,14 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#191a17" />
+    <meta name="theme-color" content="#f6f5f1" />
     <meta
       name="description"
-      content="Rotate a healthy human duodenum reconstructed from 16 measured sections and compare spatial predictions with held-out cell-profile counts."
+      content="Compare measured and predicted MUC2 in human duodenum cells. Explore the cells in a patch or rotate a separate 3D specimen."
     />
-    <title>Tissue Neighborhood Atlas</title>
+    <title>Gut Tissue Atlas</title>
     <link rel="icon" href="data:," />
     <style>
       /* ATLAS_CSS */
@@ -19,242 +17,233 @@
   <body>
     <a class="skip" href="#main">Skip to viewer</a>
     <header>
-      <div class="brand">
-        <svg
-          viewBox="0 0 42 39"
-          width="38"
-          height="38"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true"
-        >
-          <path
-            d="m3 14 19-10 17 9-19 10zM3 20l17 9 19-10M3 26l17 9 19-10"
-          /></svg
-        ><span>Tissue Neighborhood Atlas</span>
-      </div>
-      <nav aria-label="Atlas views">
-        <button id="navSpec" aria-pressed="true">Specimen</button
-        ><button id="navExp" aria-pressed="false">Packing</button
-        ><button id="navMarker" aria-pressed="false">MUC2</button
-        ><button id="methodOpen">
-          Methods <span aria-hidden="true">↗</span>
-        </button>
-      </nav>
+      <span class="brand">Gut Tissue Atlas</span
+      ><button id="methodOpen">
+        Study notes <span aria-hidden="true">↗</span>
+      </button>
     </header>
     <main id="main" tabindex="-1">
-      <section id="specimen" aria-labelledby="specTitle">
-        <div class="stage">
-          <div class="stage-titles">
-            <p class="eyebrow">
-              <span class="live-dot"></span> Specimen B014-H-a1
-            </p>
-            <h1 id="specTitle">Human duodenum</h1>
-            <p class="subtitle">
-              Healthy tissue <span>·</span> Stanford Space-map
-            </p>
+      <section id="markers" class="view" aria-labelledby="markerTitle">
+        <div class="intro">
+          <h1 id="markerTitle">MUC2</h1>
+          <p>Protein intensity</p>
+        </div>
+        <div class="field-marker">
+          <div class="field-labels">
+            <span>Measured</span><span>Predicted</span>
           </div>
-          <div class="scene" id="scene">
+          <div class="patch" id="patch">
             <canvas
-              id="cloud"
+              id="markerField"
               tabindex="0"
               role="img"
-              aria-label="Three-dimensional cell-profile point cloud. Drag or use arrow keys to rotate. Enter inspects a profile."
-            ></canvas
-            ><canvas id="overlay" aria-hidden="true"></canvas>
-          </div>
-          <div class="stage-bottom">
-            <div>
-              <p class="eyebrow" id="stageLabel">Aligned volume</p>
-              <p id="stageHint">Drag to rotate · Click to inspect</p>
+              aria-label="MUC2 at measured cell positions. Click a cell or use the arrow keys to inspect. Escape clears a selection."
+            ></canvas>
+            <div
+              id="divider"
+              role="slider"
+              tabindex="0"
+              aria-label="Measured share of the patch"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+              aria-orientation="horizontal"
+            >
+              <span aria-hidden="true"
+                ><svg
+                  width="20"
+                  height="12"
+                  viewBox="0 0 20 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                >
+                  <path d="m6 3-3 3 3 3m8-6 3 3-3 3" /></svg
+              ></span>
             </div>
-            <div class="stage-tools">
-              <button id="zoomOut" aria-label="Zoom out">−</button
-              ><button id="zoomIn" aria-label="Zoom in">+</button
-              ><button
-                id="reset"
-                aria-label="Reset camera"
-                title="Reset camera"
-              >
-                ↺
-              </button>
-            </div>
           </div>
+          <div class="scale" id="mScale"></div>
         </div>
-        <aside aria-label="Specimen inspector">
-          <div class="panel-top">
-            <span class="eyebrow">Specimen inspector</span
-            ><span class="chip">CODEX</span>
-          </div>
-          <div class="controls">
-            <div class="control-head"><label>Projection</label></div>
-            <div class="seg">
-              <button id="volume" aria-pressed="true">3D volume</button
-              ><button id="slice" aria-pressed="false">2D section</button>
-            </div>
-            <div class="control-head">
-              <label for="layer">Serial section</label
-              ><output id="layerOut" for="layer"></output>
-            </div>
-            <input id="layer" type="range" min="1" max="16" value="16" />
-            <div class="range-ends">
-              <span>S01</span><span id="zRead"></span><span>S16</span>
-            </div>
-            <div class="control-head">
-              <label for="encoding">Color field</label>
-            </div>
-            <select id="encoding">
-              <option value="count">Local profile count</option>
-              <option value="depth">Section depth</option>
-            </select>
-            <div class="legend">
-              <i></i>
-              <div><span id="legMin"></span><span id="legMax"></span></div>
-            </div>
-            <div id="spaceWrap" class="spacing">
-              <label for="spacing">Layer spacing</label
-              ><select id="spacing">
-                <option value="spread">Expanded</option>
-                <option value="tight">Compact</option>
-              </select>
-            </div>
-          </div>
-          <div class="profile-block">
-            <p class="eyebrow">Profile inspection</p>
-            <div id="profileText" aria-live="polite"></div>
-            <button id="pick" class="text-btn">
-              Inspect a profile <span aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <button class="exp-entry" id="openExp">
-            <span
-              ><small>Held-out experiment</small
-              ><strong>Predict local packing</strong></span
-            ><b aria-hidden="true">↗</b>
+        <div class="context">
+          <label for="mDonor">Held-out donor</label
+          ><select id="mDonor"></select>
+          <button class="under" data-dialog="markerSettings">
+            Prediction settings
           </button>
-        </aside>
+        </div>
+        <div class="readout" id="cellDetail" aria-live="polite" hidden>
+          <span id="mId"></span><strong id="mValue"></strong
+          ><span id="mNeighbors"></span
+          ><button id="clearCell" aria-label="Clear selected cell">×</button>
+        </div>
       </section>
-      <section id="experiment" hidden aria-labelledby="expTitle">
-        <div class="study-heading">
-          <div>
-            <p class="eyebrow">
-              <span class="live-dot"></span> Held-out experiment
-            </p>
-            <h1 id="expTitle">Predicting local packing</h1>
-            <p class="subtitle">
-              How closely can earlier sections predict the number of profiles in
-              each spatial bin?
-            </p>
+      <section hidden id="specimen" class="view" aria-labelledby="specTitle">
+        <div class="intro">
+          <h1 id="specTitle">Duodenum</h1>
+          <p>16 serial tissue sections</p>
+        </div>
+        <div class="scene" id="scene">
+          <canvas
+            id="cloud"
+            tabindex="0"
+            role="img"
+            aria-label="Rotate the specimen"
+          ></canvas
+          ><canvas id="overlay" aria-hidden="true"></canvas>
+        </div>
+        <div class="context">
+          <div class="twin">
+            <button id="volume" aria-pressed="true">3D volume</button
+            ><button id="slice" aria-pressed="false">2D slice</button>
           </div>
-          <div class="scoreline">
-            <div><span>Repeat S12</span><strong id="baseScore"></strong></div>
+          <div class="layer-label">
+            <label for="layer">Section</label
+            ><output id="layerOut" for="layer"></output>
+          </div>
+          <input
+            id="layer"
+            aria-label="Serial section"
+            type="range"
+            min="1"
+            max="16"
+            value="16"
+          />
+          <button class="under" data-dialog="specSettings">
+            View settings
+          </button>
+        </div>
+        <div class="readout" id="profileText" aria-live="polite" hidden></div>
+        <div class="scene-tools">
+          <button id="zoomOut" aria-label="Zoom out">−</button
+          ><button id="zoomIn" aria-label="Zoom in">+</button
+          ><button id="reset" aria-label="Reset camera">↺</button>
+        </div>
+      </section>
+      <section hidden id="experiment" class="view" aria-labelledby="expTitle">
+        <div class="intro">
+          <h1 id="expTitle">Packing</h1>
+          <p>Cell profiles per bin</p>
+        </div>
+        <div class="packing-field">
+          <div class="map-pair">
             <div>
-              <span>Spatial model</span><strong id="modelScore"></strong>
+              <h2>Measured</h2>
+              <canvas
+                id="truthMap"
+                tabindex="0"
+                role="img"
+                aria-label="Measured counts. Select a bin with the arrow keys or pointer."
+              ></canvas>
             </div>
-            <small>Mean absolute error · profiles / bin</small>
+            <div>
+              <h2 id="rightMapTitle">Predicted</h2>
+              <canvas
+                id="fitMap"
+                tabindex="0"
+                role="img"
+                aria-label="Predicted counts"
+              ></canvas>
+            </div>
+          </div>
+          <span class="scale" id="commonScale"></span>
+          <div class="bin-read" aria-live="polite">
+            <span id="binCoord"></span><strong id="binValues"></strong>
           </div>
         </div>
-        <div class="experiment-body">
-          <div class="maps">
-            <div class="map-bar">
-              <p class="eyebrow">Linked spatial fields</p>
-              <span id="commonScale"></span>
-            </div>
-            <div class="map-pair">
-              <div class="map-card">
-                <h2>Measured</h2>
-                <canvas
-                  id="truthMap"
-                  tabindex="0"
-                  role="img"
-                  aria-label="Measured count map. Select a bin with the arrow keys or pointer."
-                ></canvas>
-              </div>
-              <div class="map-card">
-                <h2 id="rightMapTitle">Predicted</h2>
-                <canvas
-                  id="fitMap"
-                  tabindex="0"
-                  role="img"
-                  aria-label="Predicted count map. Select a linked bin with the arrow keys or pointer."
-                ></canvas>
-              </div>
-            </div>
-            <div class="map-read">
-              <span id="binCoord"></span
-              ><span id="binValues" aria-live="polite"></span>
-            </div>
-          </div>
-          <aside class="exp-panel">
-            <p class="eyebrow">Evaluation</p>
-            <label for="testSection">Held-out section</label
-            ><select id="testSection"></select
-            ><label for="mapField">Compare with measured</label
-            ><select id="mapField">
-              <option value="model">Spatial model</option>
-              <option value="baseline">Repeat S12 baseline</option>
-              <option value="error">Absolute model error</option>
-            </select>
-            <h3>Error by section</h3>
-            <div class="bar-key">
-              <span>Repeat S12</span><span>Spatial model</span>
-            </div>
-            <div id="bars"></div>
-            <p id="failure"></p>
-          </aside>
+        <div class="context">
+          <label for="testSection">Held-out section</label
+          ><select id="testSection"></select
+          ><button class="under" data-dialog="packingSettings">
+            Prediction settings
+          </button>
         </div>
-      </section>
-      <section id="markers" hidden aria-labelledby="markerTitle">
-        <div class="study-heading">
-          <div>
-            <p class="eyebrow"><span class="live-dot"></span> Donor-held-out study</p>
-            <h1 id="markerTitle">Predicting MUC2</h1>
-            <p class="subtitle">Do nearby cells improve a masked protein-marker estimate in a new donor?</p>
-          </div>
-          <div class="scoreline">
-            <div><span>Cell only</span><strong id="mCell"></strong></div>
-            <div><span>With neighbors</span><strong id="mSpatial"></strong></div>
-            <small>Mean absolute error across eight donors · z units</small>
-          </div>
-        </div>
-        <div class="experiment-body">
-          <div class="maps">
-            <div class="map-bar"><p class="eyebrow">Linked duodenum patch</p><span id="mScale"></span></div>
-            <div class="map-pair">
-              <div class="map-card"><h2>Measured</h2><canvas id="mObserved" tabindex="0" role="img" aria-label="Measured MUC2. Click a cell or use left and right arrow keys to inspect."></canvas></div>
-              <div class="map-card"><h2>Predicted</h2><canvas id="mInferred" tabindex="0" role="img" aria-label="Predicted MUC2. Click a cell or use left and right arrow keys to inspect."></canvas></div>
-            </div>
-            <div class="map-read"><span id="mId"></span><span id="mValue" aria-live="polite"></span></div>
-          </div>
-          <aside class="exp-panel">
-            <p class="eyebrow">Model comparison</p>
-            <label for="mDonor">Held-out donor</label><select id="mDonor"></select>
-            <label for="mModel">Prediction model</label><select id="mModel"></select>
-            <h3>Absolute error in this patch</h3>
-            <dl class="marker-stats"><div><dt>All cells</dt><dd id="mMae"></dd></div><div><dt>High measured MUC2</dt><dd id="mHigh"></dd></div><div><dt>Other cells</dt><dd id="mOther"></dd></div></dl>
-            <p class="marker-note" id="mThreshold"></p>
-          </aside>
-        </div>
-        <div class="marker-conclusion"><p class="eyebrow">Across donors</p><p id="mConclusion"></p></div>
       </section>
     </main>
     <footer>
-      <span class="foot-brand"><i></i> Spatial proteomics</span
-      ><span id="footerMeta"></span
-      ><a id="sourcePaper"
-        href="https://doi.org/10.1038/s41592-026-03310-8"
-        target="_blank"
-        rel="noreferrer"
-        >Source paper ↗</a
-      >
+      <nav aria-label="Atlas views">
+        <button id="navMarker" aria-pressed="true">MUC2</button
+        ><button id="navSpec" aria-pressed="false">3D tissue</button
+        ><button id="navExp" aria-pressed="false">Packing</button>
+      </nav>
+      <span id="footerMeta"></span>
     </footer>
-    <dialog id="methods">
+    <dialog id="markerSettings" aria-labelledby="markerSettingsTitle">
       <div class="dialog-top">
-        <p class="eyebrow">Study notes</p>
-        <button id="methodClose" aria-label="Close methods">×</button>
+        <h2 id="markerSettingsTitle">Prediction settings</h2>
+        <button class="close" aria-label="Close settings">×</button>
       </div>
-      <h2>Data &amp; methods</h2>
+      <label for="mModel">Prediction model</label
+      ><select id="mModel"></select>
+      <h3>Mean absolute error in this patch</h3>
+      <dl>
+        <div>
+          <dt>All cells</dt>
+          <dd id="mMae"></dd>
+        </div>
+        <div>
+          <dt>High measured MUC2</dt>
+          <dd id="mHigh"></dd>
+        </div>
+        <div>
+          <dt>Other cells</dt>
+          <dd id="mOther"></dd>
+        </div>
+      </dl>
+      <p id="mThreshold"></p>
+    </dialog>
+    <dialog id="specSettings" aria-labelledby="specSettingsTitle">
+      <div class="dialog-top">
+        <h2 id="specSettingsTitle">View settings</h2>
+        <button class="close" aria-label="Close settings">×</button>
+      </div>
+      <label for="encoding">Color field</label
+      ><select id="encoding">
+        <option value="count">Local profile count</option>
+        <option value="depth">Section depth</option>
+      </select>
+      <div class="legend">
+        <span id="legMin"></span><i></i><span id="legMax"></span>
+      </div>
+      <div id="spaceWrap">
+        <label for="spacing">Layer spacing</label
+        ><select id="spacing">
+          <option value="spread">Expanded</option>
+          <option value="tight">Compact</option>
+        </select>
+      </div>
+      <p id="stageHint"></p>
+      <button id="pick" class="under">Inspect a profile</button>
+    </dialog>
+    <dialog id="packingSettings" aria-labelledby="packingSettingsTitle">
+      <div class="dialog-top">
+        <h2 id="packingSettingsTitle">Packing predictions</h2>
+        <button class="close" aria-label="Close settings">×</button>
+      </div>
+      <label for="mapField">Compare with measured</label
+      ><select id="mapField">
+        <option value="model">Spatial model</option>
+        <option value="baseline">Repeat section 12</option>
+        <option value="error">Absolute model error</option>
+      </select>
+      <h3>Mean absolute error per bin</h3>
+      <dl>
+        <div>
+          <dt>Repeat section 12</dt>
+          <dd id="baseScore"></dd>
+        </div>
+        <div>
+          <dt>Spatial model</dt>
+          <dd id="modelScore"></dd>
+        </div>
+      </dl>
+      <div id="bars"></div>
+      <p id="failure"></p>
+    </dialog>
+    <dialog id="methods" aria-labelledby="notesTitle">
+      <div class="dialog-top">
+        <h2 id="notesTitle">Study notes</h2>
+        <button class="close" aria-label="Close study notes">×</button>
+      </div>
       <div id="methodCopy"></div>
     </dialog>
     <div id="loadError" role="alert" hidden></div>

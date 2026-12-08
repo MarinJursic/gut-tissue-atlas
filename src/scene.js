@@ -193,7 +193,7 @@ export function pointScene(canvas, overlay, data, state, select) {
             pen.moveTo(x + 3, y);
             pen.lineTo(tx - 3, y);
             pen.stroke();
-            pen.fillStyle = "#ccc9b8";
+            pen.fillStyle = "#5a5e54";
             pen.fillText("S" + String(sec).padStart(2, "0"), tx, y + 3);
           }
         }
@@ -216,7 +216,7 @@ export function pointScene(canvas, overlay, data, state, select) {
         pen.lineTo(ax + dx, ay + dy);
         pen.strokeStyle = "#909383";
         pen.stroke();
-        pen.fillStyle = "#b8baaa";
+        pen.fillStyle = "#60665c";
         pen.fillText(letter, ax + dx * 1.35 - 3, ay + dy * 1.35 + 3);
       }
     } else {
@@ -226,7 +226,7 @@ export function pointScene(canvas, overlay, data, state, select) {
       pen.moveTo(15, height - 14);
       pen.lineTo(15 + px, height - 14);
       pen.stroke();
-      pen.fillStyle = "#b8baaa";
+      pen.fillStyle = "#60665c";
       pen.fillText("1,000 reg. px", 15, height - 20);
     }
     const p = state.selected;
@@ -235,7 +235,7 @@ export function pointScene(canvas, overlay, data, state, select) {
         y = screenY[p];
       pen.beginPath();
       pen.arc(x, y, 8, 0, Math.PI * 2);
-      pen.strokeStyle = "#fff5df";
+      pen.strokeStyle = "#54261d";
       pen.lineWidth = 1.5;
       pen.stroke();
       pen.beginPath();
