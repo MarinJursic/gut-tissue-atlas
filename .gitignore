@@ -1,0 +1,7 @@
+work/
+.taste-skill/
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+outputs/atlas.html
