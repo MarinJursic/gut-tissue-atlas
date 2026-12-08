@@ -77,6 +77,12 @@ Python checks every displayed point against the source row and verifies that rep
 
 The array format is little-endian. `profiles.bin` contains section-major uint32 triples of scaled X, scaled Y and source row. `counts.bin` contains sixteen row-major uint16 grids. `predictions.bin` contains four float32 grids and `mask.bin` contains one uint8 grid. The manifest records per-section counts, all scores and file hashes. [Study manifest](public/data/study.json)
 
+### Release checks
+
+The portable file and loopback server passed the browser suite at 320, 390, 768, 1024 and 1440 CSS pixels. Fresh source retrieval matched the pinned digest. Rebuilding in a clean checkout produced the same portable file as the working build. The desktop, linked comparison and mobile captures were inspected visually.
+
+The design-taste landing-page checker finished with 17 open findings. Its checks flag this application's specimen title, full-width canvas and inspector, compact status footer, container alignment, and absence of a sales action and staged scroll animation. The atlas uses those spaces for measured geometry, navigation and data inspection.
+
 ## Design references and assets
 
 The museum collection suggested a large rotatable object with its identifier nearby. Cellora informed the quiet inspector and warm type on charcoal. Designed Cells informed depth lighting, which here follows the measured point cloud. Vitessce provided a closer scientific interaction reference for two maps sharing one location and color field. All specimen imagery is rendered from the published coordinates. Instrument Serif and DM Sans are bundled under the SIL Open Font License 1.1. The portable file embeds both font notices. [Online Collection](https://www.awwwards.com/sites/online-collection) · [Cellora](https://dribbble.com/shots/27536220-Cellora-Scientific-Research-Platform-UI-Design) · [Designed Cells](https://dribbble.com/shots/26682784-Designed-Cells-Emotional-3D-Website) · [Vitessce](https://vitessce.io/docs/components/)

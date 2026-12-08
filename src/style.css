@@ -702,7 +702,7 @@ dialog a {
     height: 27px;
   }
   nav {
-    height: 40px;
+    height: 44px;
     gap: 25px;
   }
   nav button {
@@ -725,14 +725,14 @@ dialog a {
     font-size: 13px;
   }
   .scene {
-    inset: 98px 6px 50px;
+    inset: 126px 6px 55px;
   }
   .stage-bottom {
     bottom: 12px;
   }
   .stage-tools button {
-    width: 36px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
   .stage-bottom p:last-child {
     font-size: 10px;
@@ -910,4 +910,9 @@ main:focus-visible {
   height: 4px;
   background: linear-gradient(to right, #49483e, #ac6d4c, #edb47a, #fff0c8);
   margin: 0 8px 2px 0;
+}
+
+@media (max-width: 720px) {
+  .seg button, .text-btn, .barrow { min-height: 44px; }
+  .controls input[type="range"] { height: 30px; }
 }
