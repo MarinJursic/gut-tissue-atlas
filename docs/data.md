@@ -33,3 +33,7 @@ The upstream dataset is dedicated to the public domain under CC0 1.0. The figure
 ## Release verification
 
 The compact-data audit compares predictions from each donor fold with a refit after replacing that donor's target vector. A second intervention replaces every MUC2 value before feature construction and checks that every graph and cell feature stays identical. The browser suite verifies donor and model selection, shared cell identity and numeric readouts for all ten predictors, as well as the original viewer's keyboard, mobile and projection controls.
+
+## Field planner
+
+The field benchmark uses all 377,540 region-local cell positions and a compact summary of the three scout markers. The 25 paper-analysis Cell Type labels enter only the evaluation. The source hash, eight section density maps, eligible rectangle bounds, selections, failure groups and errors are recorded in `field-study.json`. `field-replay.json.gz` stores sufficient counts to repeat the selection and scoring. `field-model.json` contains the all-donor deployment scaler and eight centroids, distinct from the donor-excluded fits used for evaluation. The importer accepts normalized scout tables and processes them locally. [Protocol and results](field-protocol.md)

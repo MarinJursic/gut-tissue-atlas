@@ -1,4 +1,5 @@
 import "./style.css";
+import { fieldPlanner } from "./field-planner.js";
 import study from "../public/data/study.json";
 import packedProfiles from "../public/data/profiles.bin";
 import packedCounts from "../public/data/counts.bin";
@@ -40,7 +41,8 @@ function initialize() {
     tilt: 1.36,
     zoom: 1,
   };
-  let view = "markers";
+  let view = "plan";
+  const planner = fieldPlanner();
   const scene = pointScene($("cloud"), $("overlay"), data, s, (i) => {
     s.selected = i;
     update();
@@ -86,15 +88,19 @@ function initialize() {
       $("pick").innerHTML = 'Next profile <span aria-hidden="true">→</span>';
     }
     $("footerMeta").textContent =
-      view === "markers"
-        ? "1,800 cells per patch · 8 donors"
-        : view === "experiment"
-          ? maps.footer()
-          : `${fmt(study.displayPerSection * (flat ? 1 : s.layer))} displayed profiles · ${study.sections.length} source sections · 1 donor`;
+      view === "plan"
+        ? planner.footer()
+        : view === "markers"
+          ? "1,800 cells per patch · 8 donors"
+          : view === "experiment"
+            ? maps.footer()
+            : `${fmt(study.displayPerSection * (flat ? 1 : s.layer))} displayed profiles · ${study.sections.length} source sections · 1 donor`;
     scene.draw();
   }
   function show(name) {
     view = name;
+    $("fieldPlan").hidden = name !== "plan";
+    $("navPlan").setAttribute("aria-pressed", String(name === "plan"));
     const exp = name === "experiment";
     const isMarker = name === "markers";
     $("specimen").hidden = name !== "specimen";
@@ -104,6 +110,7 @@ function initialize() {
     $("navSpec").setAttribute("aria-pressed", String(name === "specimen"));
     $("navExp").setAttribute("aria-pressed", String(exp));
     update();
+    if (name === "plan") planner.draw();
     if (exp) maps.draw();
     if (isMarker) marker.draw();
     window.scrollTo(0, 0);
@@ -140,15 +147,21 @@ function initialize() {
     scene.pickCenter();
     $("cloud").focus();
   };
-  const routes = { muc2: "markers", tissue: "specimen", packing: "experiment" };
+  const routes = {
+    plan: "plan",
+    muc2: "markers",
+    tissue: "specimen",
+    packing: "experiment",
+  };
   document.querySelector(".skip").onclick = (event) => {
     event.preventDefault();
     $("main").focus();
   };
   function route() {
-    show(routes[location.hash.slice(1)] || "markers");
+    show(routes[location.hash.slice(1)] || "plan");
   }
   for (const [id, hash] of [
+    ["navPlan", "plan"],
     ["navMarker", "muc2"],
     ["navSpec", "tissue"],
     ["navExp", "packing"],
@@ -159,6 +172,7 @@ function initialize() {
   }
   window.addEventListener("hashchange", route);
   $("methodCopy").innerHTML = `
+    <h3>Choosing fields for imaging</h3><p>Eight scout groups are learned from three protein measurements. The planner selects disjoint 512-pixel fields whose combined scout profile resembles the section. Author cell-type labels are used only to score the plans. Each benchmark donor is excluded when fitting its scout groups. Four-field error averaged 16.22 points against 20.80 for random fields. A follow-up using high/low protein groups scored 15.24 on the same donors. The S2-omics comparison adapts its published selection score to these three scout proteins. <a href="https://doi.org/10.1038/s41556-025-01811-w">S2-omics paper</a> · <a href="https://doi.org/10.5061/dryad.pk0p2ngrf">Source data</a>.</p>
     <h3>Masked MUC2 in eight donors</h3><p>The marker study uses separate 2D CODEX sections published by Hickey et al. One 1,800-cell duodenum patch per donor is evaluated using models trained on the other seven donors. Inputs are nine other measured protein markers, with optional means over 8 or 24 neighboring cells. MUC2 and annotation labels are excluded from all inputs. Lines around a selected cell show the neighbors used by its spatial model. Color uses a shared training-derived scale. Select a cell to read its unclipped values. Model selection uses inner donor holdouts. The source supplies tissue-normalized fluorescence in z units. A fixed-scale smooth absolute loss is an exploratory follow-up. <a href="https://doi.org/10.5061/dryad.pk0p2ngrf" target="_blank" rel="noreferrer">CC0 source data</a>.</p>
     <p>The cell-only and neighborhood models averaged 0.3027 and 0.3007 mean absolute error across donors. Neighbors helped in three of eight donors. A constant training median scored 0.1981. <a href="https://doi.org/10.1038/s41586-023-05915-x">Source paper</a>.</p>
     <h3>One duodenum, sixteen sections</h3><p>Han et al. imaged healthy human duodenum block B014-H-a1 from one donor with CODEX on an Akoya PhenoCycler-Fusion 2.0 at 40×. Space-map registered the serial sections. A dot marks a segmented profile. Adjacent sections can intersect the same physical cell.</p>

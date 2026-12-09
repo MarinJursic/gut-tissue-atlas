@@ -22,6 +22,7 @@ jobs:
           node-version: '22'
       - run: python -m pip install -r analysis/requirements.txt
       - run: python analysis/verify_markers.py
+      - run: python analysis/field_benchmark.py --verify
       - run: npm ci && npm test && npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
@@ -57,9 +58,10 @@ jobs:
           npm ci
           npm run build
           mkdir -p "$RUNNER_TEMP/atlas-release"
-          cp outputs/showcase.mp4 outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
+          zip -qj "$RUNNER_TEMP/atlas-release/qupath-example.zip" outputs/B006-scout.png outputs/example-field-plan.geojson outputs/example-field-plan.csv docs/qupath-example.md
+          cp outputs/field-planner.mp4 outputs/field-benchmark.png public/data/field-study.json outputs/showcase.mp4 outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
           cd "$RUNNER_TEMP/atlas-release"
-          sha256sum showcase.mp4 atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
+          sha256sum qupath-example.zip field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Gut Tissue Atlas $tag" --notes-file "$GITHUB_WORKSPACE/$notes" \
-            showcase.mp4 atlas.html marker-benchmark.png marker-study.json SHA256SUMS
+            qupath-example.zip field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json SHA256SUMS

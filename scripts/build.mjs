@@ -2,6 +2,14 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 const output = new URL("../outputs/", import.meta.url);
+const worker = await build({
+  entryPoints: ["src/field-import.worker.js"],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: "iife",
+  target: "es2022",
+});
 const result = await build({
   entryPoints: ["src/main.js"],
   bundle: true,
@@ -11,6 +19,19 @@ const result = await build({
   outdir: "out",
   loader: { ".woff2": "dataurl", ".bin": "binary" },
   plugins: [
+    {
+      name: "import-worker-source",
+      setup(builder) {
+        builder.onResolve({ filter: /^atlas:field-worker$/ }, () => ({
+          path: "worker",
+          namespace: "atlas",
+        }));
+        builder.onLoad({ filter: /.*/, namespace: "atlas" }, () => ({
+          contents: worker.outputFiles[0].text,
+          loader: "text",
+        }));
+      },
+    },
     {
       name: "marker-support-coordinates",
       setup(builder) {
@@ -50,13 +71,17 @@ const fontLicense = await readFile(
   ),
   "utf8",
 );
+const readerLicense = await readFile(
+  new URL("../node_modules/d3-dsv/LICENSE", import.meta.url),
+  "utf8",
+);
 const html = template
   .replace("/* ATLAS_CSS */", () => css)
   .replace("/* ATLAS_JS */", () => js.replace(/<\/script/gi, "<\\/script"))
   .replace(
     "</html>",
     () =>
-      `<!-- Embedded font licenses\n${fontLicense.replaceAll("--", "—")}\n-->\n</html>`,
+      `<!-- Embedded software and font licenses\n${[fontLicense, readerLicense].join("\n\n").replaceAll("--", "—")}\n-->\n</html>`,
   );
 await mkdir(output, { recursive: true });
 await writeFile(new URL("atlas.html", output), html);

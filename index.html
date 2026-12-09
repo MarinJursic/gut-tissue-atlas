@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f6f5f1" />
     <meta
       name="description"
-      content="Compare measured and predicted MUC2 in human duodenum cells. Explore the cells in a patch or rotate a separate 3D specimen."
+      content="Plan fields for follow-up imaging in human duodenum tissue. Explore the cells in a patch or rotate a separate 3D specimen."
     />
     <title>Gut Tissue Atlas</title>
     <link rel="icon" href="data:," />
@@ -23,7 +23,42 @@
       </button>
     </header>
     <main id="main" tabindex="-1">
-      <section id="markers" class="view" aria-labelledby="markerTitle">
+      <section id="fieldPlan" class="view" aria-labelledby="fieldTitle">
+        <div class="intro">
+          <h1 id="fieldTitle">Field plan</h1>
+          <p>Choose representative fields for follow-up imaging.</p>
+        </div>
+        <div class="plan-controls">
+          <div>
+            <label for="planDonor">Section</label
+            ><select id="planDonor"></select>
+          </div>
+          <div>
+            <label for="planBudget">Imaging budget</label
+            ><select id="planBudget"></select>
+          </div>
+          <button id="exportPlan" class="plan-export">Export fields ↓</button>
+          <button class="under" data-dialog="planSettings">
+            Compare plans &amp; import
+          </button>
+        </div>
+        <figure class="plan-field">
+          <figcaption>
+            <span>Measured cell density</span
+            ><span id="planMapKey">Selected fields</span>
+          </figcaption>
+          <canvas
+            id="planCanvas"
+            tabindex="0"
+            role="img"
+            aria-label="Section cell density and selected fields. Click an outlined field or use arrow keys to inspect its image bounds."
+          ></canvas>
+          <div class="plan-caption" aria-live="polite">
+            <strong id="planFieldTitle"></strong><span id="planBounds"></span>
+          </div>
+        </figure>
+      </section>
+      <section hidden id="markers" class="view" aria-labelledby="markerTitle">
         <div class="intro">
           <h1 id="markerTitle">MUC2</h1>
           <p>Protein intensity</p>
@@ -161,12 +196,44 @@
     </main>
     <footer>
       <nav aria-label="Atlas views">
-        <button id="navMarker" aria-pressed="true">MUC2</button
+        <button id="navPlan" aria-pressed="true">Field plan</button
+        ><button id="navMarker" aria-pressed="false">MUC2</button
         ><button id="navSpec" aria-pressed="false">3D tissue</button
         ><button id="navExp" aria-pressed="false">Packing</button>
       </nav>
       <span id="footerMeta"></span>
     </footer>
+    <dialog id="planSettings" aria-labelledby="planSettingsTitle">
+      <div class="dialog-top">
+        <h2 id="planSettingsTitle">Field selection</h2>
+        <button class="close" aria-label="Close settings">×</button>
+      </div>
+      <label for="planMethod">Selection method</label
+      ><select id="planMethod">
+        <option value="match">Match the section</option>
+        <option value="spread">Spread fields apart</option>
+        <option value="s2">S2-omics score (adapted)</option>
+        <option value="threshold">Simple high/low groups (follow-up)</option>
+      </select>
+      <h3>How representative is this plan?</h3>
+      <p id="planScore"></p>
+      <p id="planGap"></p>
+      <label for="planFormat">Export format</label
+      ><select id="planFormat">
+        <option value="geojson">QuPath polygons (.geojson)</option>
+        <option value="csv">Pixel coordinates (.csv)</option>
+      </select>
+      <p>Use the matching full-resolution image with the same pixel origin.</p>
+      <h3>Plan another section</h3>
+      <p>
+        Open a CSV with one cell per row, local image pixels in x and y, and
+        tissue-normalized Cytokeratin, CD45 and Vimentin intensities. Processing
+        stays in this browser.
+      </p>
+      <label for="planFile">Scout measurements (.csv)</label
+      ><input id="planFile" type="file" accept=".csv,text/csv" />
+      <p id="planMessage" role="status"></p>
+    </dialog>
     <dialog id="markerSettings" aria-labelledby="markerSettingsTitle">
       <div class="dialog-top">
         <h2 id="markerSettingsTitle">Prediction settings</h2>

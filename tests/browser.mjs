@@ -45,17 +45,17 @@ async function open(w, h, mobile = false) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.goto(src);
-  await page.locator("#markerField").waitFor();
+  await page.locator("#planCanvas").waitFor();
   await page.evaluate(() => document.fonts.ready);
   await frame(page);
   assert.ok(
-    await page.locator("#markerField").evaluate((c) => {
+    await page.locator("#planCanvas").evaluate((c) => {
       const p = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
       let occupied = 0;
       for (let i = 3; i < p.length; i += 4) if (p[i]) occupied++;
       return occupied > 2000;
     }),
-    "The patch contains visible measured positions at width " + w,
+    "The field plan contains measured density at width " + w,
   );
   assert.equal(
     await page.evaluate(
@@ -169,6 +169,103 @@ async function closeDialog(p) {
 
 try {
   const p = await open(1440, 900);
+  await expect(p.locator("#navPlan")).toHaveAttribute("aria-pressed", "true");
+  if (capture) await p.screenshot({ path: output + "/field-planner.png" });
+  const fieldStudy = JSON.parse(
+    await readFile("public/data/field-study.json", "utf8"),
+  );
+  for (const [donor, budget, method] of [
+    ["B006", "4", "match"],
+    ["B004", "4", "threshold"],
+    ["B008", "8", "spread"],
+    ["B011", "2", "s2"],
+  ]) {
+    await p.locator("#planDonor").selectOption(donor);
+    await p.locator("#planBudget").selectOption(budget);
+    await settings(p, "planSettings");
+    await p.locator("#planMethod").selectOption(method);
+    const section = fieldStudy.sections[donor],
+      plan = section.budgets[budget][method];
+    await expect(p.locator("#planScore")).toContainText(plan.error.toFixed(2));
+    await closeDialog(p);
+    await p.locator("#planCanvas").press("End");
+    await expect(p.locator("#planFieldTitle")).toContainText(
+      "Field " + budget + " of " + budget,
+    );
+    const filePromise = p.waitForEvent("download");
+    await p.locator("#exportPlan").click();
+    const exported = JSON.parse(
+      await readFile(await (await filePromise).path(), "utf8"),
+    );
+    assert.equal(exported.features.length, Number(budget));
+    for (const [j, feature] of exported.features.entries()) {
+      const [x, y, n] = section.fields[plan.indices[j]];
+      assert.deepEqual(feature.geometry.coordinates, [
+        [
+          [x, y],
+          [x + 512, y],
+          [x + 512, y + 512],
+          [x, y + 512],
+          [x, y],
+        ],
+      ]);
+      assert.equal(feature.properties.observed_cells, n);
+      assert.equal(
+        feature.properties.source,
+        "https://doi.org/10.5061/dryad.pk0p2ngrf",
+      );
+    }
+  }
+  await settings(p, "planSettings");
+  await p.locator("#planFile").setInputFiles({
+    name: "bad.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("x,y\n0,0\n"),
+  });
+  await expect(p.locator("#planMessage")).toContainText("Expected one column");
+  await p.locator("#planFile").setInputFiles("examples/scout.csv");
+  await expect(p.locator("#planMessage")).toContainText("Plan ready");
+  await expect(p.locator('#planMethod option[value="spread"]')).toBeDisabled();
+  await expect(
+    p.locator('#planMethod option[value="threshold"]'),
+  ).toBeEnabled();
+  await p.locator("#planMethod").selectOption("match");
+  await expect(p.locator("#planScore")).toContainText("requires independent");
+  await p.locator("#planFormat").selectOption("csv");
+  await closeDialog(p);
+  await p.locator("#planBudget").selectOption("4");
+  async function exportImported() {
+    const importedDownload = p.waitForEvent("download");
+    await p.locator("#exportPlan").click();
+    const csv = await readFile(await (await importedDownload).path(), "utf8");
+    assert.ok(
+      csv.includes(
+        "User-supplied scout table,https://doi.org/10.5061/dryad.pk0p2ngrf",
+      ),
+    );
+    return csv
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((l) => l.split(",").slice(3, 8).map(Number));
+  }
+  // Expected bounds were independently obtained with the Python planner on this measured input.
+  assert.deepEqual(await exportImported(), [
+    [3072, 4096, 3584, 4608, 429],
+    [4096, 3584, 4608, 4096, 110],
+    [3584, 4096, 4096, 4608, 534],
+    [3072, 4608, 3584, 5120, 406],
+  ]);
+  await settings(p, "planSettings");
+  await p.locator("#planMethod").selectOption("threshold");
+  await closeDialog(p);
+  assert.deepEqual(await exportImported(), [
+    [4096, 3584, 4608, 4096, 110],
+    [3584, 5120, 4096, 5632, 435],
+    [4096, 4096, 4608, 4608, 392],
+    [3072, 4608, 3584, 5120, 406],
+  ]);
+  await p.locator("#navMarker").click();
   await expect(p.locator("#cellDetail")).toBeHidden();
   await expect(p.locator("#navMarker")).toHaveAttribute("aria-pressed", "true");
   if (capture) await p.screenshot({ path: output + "/desktop.png" });
@@ -283,6 +380,14 @@ try {
   await p.close();
   const mobile = await open(390, 844, true);
   if (capture)
+    await mobile.screenshot({
+      path: output + "/field-mobile.png",
+      fullPage: true,
+    });
+  await mobile.locator("#planBudget").selectOption("2");
+  await expect(mobile.locator("#planFieldTitle")).toContainText("of 2");
+  await mobile.locator("#navMarker").click();
+  if (capture)
     await mobile.screenshot({ path: output + "/mobile.png", fullPage: true });
   await mobile.locator("#mDonor").selectOption("B012");
   const m = await mobile.locator("#markerField").boundingBox();
@@ -313,7 +418,7 @@ try {
   await mobile.close();
   for (const width of [320, 768, 1024]) {
     const p = await open(width, 800);
-    for (const id of ["navSpec", "navExp", "navMarker"]) {
+    for (const id of ["navSpec", "navExp", "navMarker", "navPlan"]) {
       await p.locator("#" + id).click();
       await frame(p);
       assert.equal(
@@ -327,7 +432,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Verified divider, measured and predicted values, nearest-neighbor IDs, specimen controls, packing errors, touch, keyboard and five widths.",
+    "Verified field planning, local scout imports, exported polygons and bounds, marker comparisons, specimen controls, packing errors, touch, keyboard and five widths.",
   );
 } finally {
   await browser.close();

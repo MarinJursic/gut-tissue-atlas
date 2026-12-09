@@ -1,0 +1,5 @@
+section,method,model,x_min_px,y_min_px,x_max_exclusive_px,y_max_exclusive_px,observed_cells,source,model_source
+B006,match,donor-held-out scout model,4096,5120,4608,5632,351,https://doi.org/10.5061/dryad.pk0p2ngrf,https://doi.org/10.5061/dryad.pk0p2ngrf
+B006,match,donor-held-out scout model,2560,2048,3072,2560,48,https://doi.org/10.5061/dryad.pk0p2ngrf,https://doi.org/10.5061/dryad.pk0p2ngrf
+B006,match,donor-held-out scout model,1024,6656,1536,7168,332,https://doi.org/10.5061/dryad.pk0p2ngrf,https://doi.org/10.5061/dryad.pk0p2ngrf
+B006,match,donor-held-out scout model,1024,3072,1536,3584,39,https://doi.org/10.5061/dryad.pk0p2ngrf,https://doi.org/10.5061/dryad.pk0p2ngrf

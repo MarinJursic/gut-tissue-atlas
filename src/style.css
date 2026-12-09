@@ -616,3 +616,138 @@ dd {
     min-height: 270px;
   }
 }
+
+.plan-controls {
+  grid-column: 1;
+  grid-row: 3;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 12px;
+}
+.plan-controls label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.plan-controls select {
+  font-size: 22px;
+  min-height: 36px;
+}
+.plan-controls .under {
+  margin: 0;
+}
+.plan-export {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 18px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+.plan-export:hover {
+  background: #494b40;
+  color: white;
+}
+.plan-field {
+  grid-column: 2;
+  grid-row: 1/4;
+  display: grid;
+  grid-template-rows: auto minmax(250px, 1fr) auto;
+  min-width: 0;
+  margin: 0;
+}
+.plan-field figcaption,
+.plan-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.plan-field figcaption {
+  border-bottom: 1px solid var(--rule);
+}
+#planMapKey::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  vertical-align: baseline;
+  border: 2px solid var(--accent);
+  margin-right: 6px;
+}
+#planCanvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  cursor: crosshair;
+}
+.plan-caption {
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.plan-caption strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+#planFile {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 14px;
+}
+@media (min-width: 721px) {
+  #fieldTitle {
+    font-size: clamp(56px, 6.3vw, 106px);
+    white-space: nowrap;
+  }
+  #fieldPlan .intro p {
+    max-width: 235px;
+  }
+}
+@media (max-width: 720px) {
+  .plan-field {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .plan-controls {
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: end;
+  }
+  .plan-controls > div {
+    flex: 1;
+  }
+  .plan-controls select {
+    font-size: 17px;
+  }
+  .plan-controls .under {
+    font-size: 12px;
+  }
+  .plan-caption,
+  .plan-field figcaption {
+    font-size: 11px;
+  }
+  .plan-caption {
+    gap: 1px 5px;
+  }
+  #fieldPlan {
+    grid-template-rows: auto minmax(250px, 1fr) auto;
+  }
+  .plan-export {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+}
+@media (max-width: 355px) {
+  nav {
+    gap: 12px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+}

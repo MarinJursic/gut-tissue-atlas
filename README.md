@@ -1,67 +1,56 @@
 # Gut Tissue Atlas
 
-**Can we tell how much of one protein a gut cell contains by looking at its other proteins?** A lab had already measured a protein called **MUC2** in these cells. We hid that measurement from a model, let it make a prediction, then checked its answer against the lab result.
+**If you can image only four places in a tissue section, where should you look?** Give the atlas cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports them as annotations you can open in QuPath.
 
-A researcher can use the atlas to **find where a prediction goes wrong**. Drag the divider over a cell to compare its lab measurement with its prediction. Click the cell to see the two numbers. Under **Prediction settings**, switch between using the cell alone and including its neighbors.
+[![A four-field plan on healthy human duodenum, followed by the four areas cropped from the matching scout image](outputs/field-planner.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/field-planner.mp4)
 
-[![Walkthrough of one gut cell. A strong measured signal turns pale as the divider reveals the prediction. Eight nearby cells appear when the spatial model is selected.](outputs/showcase.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)
+**[Download the offline planner](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 25-second walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/field-planner.mp4) · [Try the QuPath example](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/qupath-example.zip)
 
-**[Watch the 26-second walkthrough with sound](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/showcase.mp4)** · [Download the offline viewer](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)
+## How to use it
 
-**The cell in the video.** We chose a visible miss from donor B006. For cell 582203, the lab measured **2.525**. The cell-only model predicted **−0.006**. Adding eight nearby cells moved the estimate to **0.052**. All three numbers use the same normalized protein-intensity scale. [Source measurements](https://doi.org/10.5061/dryad.pk0p2ngrf)
+1. Open **atlas.html**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
+2. Choose **Export fields**. In QuPath, open the matching full-resolution image and import the GeoJSON annotations. The example includes both the image and the plan. [QuPath instructions](docs/qupath-example.md)
+3. To plan your own section, choose **Compare plans & import**. Supply one row per cell with local image coordinates `x` and `y` in pixels and tissue-normalized `Cytokeratin`, `CD45` and `Vimentin` intensities. The offline viewer processes the file locally. [Command-line workflow and sample input](docs/reproduce.md#plan-fields-for-another-section)
 
-<details>
-<summary>Read the narration</summary>
+```text
+Overview scan (3 proteins per cell)
+    ├── Count scout groups across the whole section
+    └── Count the same groups in each 512 × 512 pixel field
+                         │
+             Choose fields whose combined mix
+             comes closest to the whole section
+                         │
+                 Export squares to QuPath
+```
 
-Each dot is a cell in human gut tissue. Darker dots held more of a protein called mucin two.
+## Did four fields represent the tissue?
 
-We hid that measurement and asked a model to predict it from nine other proteins.
+We tested 377,540 cells across eight healthy human duodenum sections from eight donors. For each donor, the model learned its scout groups from the other seven. After the fields were chosen, we compared their mix of 25 published cell types with the mix in the entire section.
 
-Watch the circled cell as the divider passes. It turns pale. The model missed a strong signal.
+| Four-field selection method | Cell-type composition error ↓ |
+| --- | ---: |
+| Match the section’s scout profile (primary) | **16.22 points** |
+| Spread the fields apart | 19.38 points |
+| S2-omics selection score adapted to the scout data | 19.46 points |
+| Random fields, average of 2,000 draws per donor | 20.80 points |
 
-Now the model uses eight nearby cells, too. Its estimate for this cell barely changes.
+A simpler follow-up kept the same field search and grouped cells by whether each of the three proteins was above its training median. Its error was **15.24 points** on the same donors. Both options are available for a new section. The simpler rule is the one to test next on an independent cohort.
 
-Across eight people, adding neighbors helped in only three.
+An error of 16 points means about 16% of the cell-type proportions would need to shift between categories to match the section. The planner beat random selection on average. **For six donors the gain exceeded twice the simulation error of the random mean. One donor was essentially tied and one was worse.** In that last donor, selected fields contained about 15% CD4+ T cells versus 6% across the section. This was a retrospective test using one organ and one assay. [Donor-by-donor figure](outputs/field-benchmark.png) · [Protocol, budgets and limitations](docs/field-protocol.md)
+
+<details><summary>Walkthrough transcript</summary>
+
+If you can image only four places in a tissue section, where should you look? Three protein measurements give us a rough picture of the whole section. The planner picks four squares whose cells have a similar mix. Export the squares, and you can open those exact locations on the matching image in QuPath. We checked the choices against cell types from eight donors. On average, they represented the tissue better than four random squares.
 
 </details>
 
-## Did nearby cells help predict MUC2?
+## Other studies in the viewer
 
-Only in **3 of 8 donors**. Adding neighbors slightly improved the average for the primary model. A simpler approach, predicting the median MUC2 value from the training donors for every cell, was more accurate overall.
+- **MUC2.** Hide a protein measurement and compare the model’s estimate with the lab result in the same cell. Neighborhood information helped in three of eight donors. Mean absolute error was 0.3027 z for the cell alone, 0.3007 z with neighbors, and 0.1981 z for the training median. [Cell walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/download/v1.2.1/showcase.mp4) · [Math and results](docs/mathematics.md)
+- **3D tissue and packing.** Rotate 16 aligned sections from a separate Space-map donor. For four held-out sections, adding surrounding counts reduced packing error from 11.52 to 11.12 profiles/bin. Repeating the last section scored 11.91. [Geometry and limits](docs/geometry.md)
 
-| Prediction | Average error ↓ |
-| --- | ---: |
-| Training median | 0.1981 |
-| Cell’s nine other markers | 0.3027 |
-| Same markers + neighborhood averages | 0.3007 |
-| Shuffled neighborhoods | 0.3133 |
+## Sources and setup
 
-Each donor contributed one patch of 1,800 cells. The table shows mean absolute error in fluorescence z units, giving each donor equal weight. In an exploratory follow-up, a loss function less sensitive to large errors scored **0.1931** with or without neighbors. It reused the same eight donors. [Donor-by-donor figure](outputs/marker-benchmark.png) · [Math and full results](docs/mathematics.md)
+The field planner and MUC2 study use Hickey et al.’s public CODEX measurements and author annotations (CC0). The 3D geometry is adapted from Han et al.’s Space-map release (CC BY 4.0). The S2-omics benchmark here uses scout proteins in place of its original H&E image features. [Hickey paper](https://doi.org/10.1038/s41586-023-05915-x) · [Dryad data](https://doi.org/10.5061/dryad.pk0p2ngrf) · [Space-map paper](https://doi.org/10.1038/s41592-026-03310-8) · [S2-omics paper](https://doi.org/10.1038/s41556-025-01811-w) · [Licenses](NOTICE.md)
 
-## How it works
-
-Seven donors train the models. The eighth supplies new cells for scoring. Each donor takes a turn. MUC2 stays hidden from every input, including neighbors.
-
-```text
-Nine other markers in a cell
-  |
-  +-- Use the cell alone ---------> prediction A --+
-  |                                                |
-  +-- Add nearby marker averages -> prediction B --+--> score both against
-                                                       measured MUC2
-```
-
-[Study protocol](docs/marker-protocol.md)
-
-## What does the 3D view show?
-
-A separate Space-map specimen supplies 16 aligned sections from one donor. Rotate 96,000 measured cell profiles or inspect a single section. In four held-out sections, the packing error was **11.91 profiles/bin** when repeating the last section, **11.52** using the same bin in two earlier sections, and **11.12** when adding nearby bins. The result applies to this registered specimen. [Section results and limitations](docs/geometry.md)
-
-## Run it
-
-Open the downloaded **atlas.html** in a browser. For local development with Node 22 or later, run `npm ci && npm start` and open [localhost:48327](http://127.0.0.1:48327/). [Rebuild the data, test the viewer, or record the film](docs/reproduce.md)
-
-## Sources
-
-- MUC2 and the other protein measurements come from Hickey et al.’s CODEX intestine study. The deposited data are CC0. [Paper](https://doi.org/10.1038/s41586-023-05915-x) · [Dryad dataset](https://doi.org/10.5061/dryad.pk0p2ngrf)
-- The 3D coordinates come from Han et al.’s Space-map Supplementary Dataset 2, adapted under CC BY 4.0. [Paper](https://doi.org/10.1038/s41592-026-03310-8) · [Stanford release](https://snyderlabs.stanford.edu/spacemap/) · [Attribution and licenses](NOTICE.md)
+For development, use Node 22+ and run `npm ci && npm start`. Open [the local viewer](http://127.0.0.1:48327/). [Reproduce the studies and releases](docs/reproduce.md)

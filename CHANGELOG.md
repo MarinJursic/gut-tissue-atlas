@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 · 2026-12-09
+
+Added the donor-held-out field planner, browser-local scout import, a Python CLI, QuPath polygon export and a verified B006 example. Compared four equal-area strategies and an exploratory high/low grouping rule. Four-field error was 16.22 points for the primary planner, 15.24 for the follow-up and 20.80 for random selection. Added per-donor results, budget sensitivity and a narrated walkthrough.
+
 ## 1.2.1 · 2026-12-08
 
 Added a narrated walkthrough of one missed protein signal. The README shows the measured value, both predictions and a transcript, and explains how to inspect similar errors.
