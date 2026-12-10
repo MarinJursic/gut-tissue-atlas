@@ -1,14 +1,16 @@
 # Gut Tissue Atlas
 
-**If you can image only four places in a tissue section, where should you look?** Give the atlas cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports them as annotations you can open in QuPath.
+Rotate 16 measured sections of human duodenum. Drag the specimen to see how the layers line up. Scrub to a section, then switch to a flat view to inspect it. Copper marks the exposed layer.
 
-[![A four-field plan on healthy human duodenum, followed by the four areas cropped from the matching scout image](outputs/field-planner.webp)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/field-planner.mp4)
+[![Sixteen measured duodenum sections on a fullscreen stage, with the exposed section lifted in copper](outputs/specimen-cover.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)
 
-**[Download the offline planner](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 25-second walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/field-planner.mp4) · [Try the QuPath example](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/qupath-example.zip)
+**[Download the offline atlas](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 53-second field walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4) · [Try the QuPath example](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/qupath-example.zip)
 
-## How to use it
+## Where should you image next?
 
-1. Open **atlas.html**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
+The field planner uses a separate dataset. Give it cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports the coordinates for QuPath.
+
+1. Open **atlas.html**. Use the studies icon in the upper left and choose **Plan microscope fields**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
 2. Choose **Export fields**. In QuPath, open the matching full-resolution image and import the GeoJSON annotations. The example includes both the image and the plan. [QuPath instructions](docs/qupath-example.md)
 3. To plan your own section, choose **Compare plans & import**. Supply one row per cell with local image coordinates `x` and `y` in pixels and tissue-normalized `Cytokeratin`, `CD45` and `Vimentin` intensities. The offline viewer processes the file locally. [Command-line workflow and sample input](docs/reproduce.md#plan-fields-for-another-section)
 
@@ -22,6 +24,10 @@ Overview scan (3 proteins per cell)
                          │
                  Export squares to QuPath
 ```
+
+**Try one change.** In the studies menu, open **Inspect the fourth field**. The lens shows a real B006 field. Switch from A to B and count the cells. Three fields stay fixed. In the four fields together, the share of enterocytes changes from 212 of 770 (27.5%) to 318 of 768 (41.4%). Their share in the whole section is 29.5%. The paired example was chosen to illustrate sampling in one donor.
+
+[![A lens magnifies the field selected on the measured B006 section](outputs/fourth-field.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4)
 
 ## Did four fields represent the tissue?
 
@@ -38,7 +44,9 @@ A simpler follow-up kept the same field search and grouped cells by whether each
 
 An error of 16 points means about 16% of the cell-type proportions would need to shift between categories to match the section. The planner beat random selection on average. **For six donors the gain exceeded twice the simulation error of the random mean. One donor was essentially tied and one was worse.** In that last donor, selected fields contained about 15% CD4+ T cells versus 6% across the section. This was a retrospective test using one organ and one assay. [Donor-by-donor figure](outputs/field-benchmark.png) · [Protocol, budgets and limitations](docs/field-protocol.md)
 
-<details><summary>Walkthrough transcript</summary>
+<details><summary>Short planner walkthrough and transcript</summary>
+
+[Watch the 25-second planner overview](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/field-planner.mp4)
 
 If you can image only four places in a tissue section, where should you look? Three protein measurements give us a rough picture of the whole section. The planner picks four squares whose cells have a similar mix. Export the squares, and you can open those exact locations on the matching image in QuPath. We checked the choices against cell types from eight donors. On average, they represented the tissue better than four random squares.
 

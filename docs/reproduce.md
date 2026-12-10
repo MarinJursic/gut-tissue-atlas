@@ -25,6 +25,8 @@ python analysis/marker_source.py
 python analysis/marker_benchmark.py
 python analysis/marker_figure.py
 python analysis/rebuild.py
+python analysis/section_texture.py
+python analysis/field_lens.py
 python analysis/packing_ablation.py
 python analysis/verify.py
 python analysis/verify_markers.py

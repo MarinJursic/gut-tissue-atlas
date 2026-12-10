@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#201f1b" />
+    <title>One field apart · Gut Tissue Atlas</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: #201f1b;
+        color: #f5e8d1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        height: 100dvh;
+        position: relative;
+        overflow: hidden;
+      }
+      .stage {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: manipulation;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      button {
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 30px;
+      }
+      button:hover,
+      button:focus-visible {
+        background: #484338;
+      }
+      button[aria-pressed="true"] {
+        color: #ffcca3;
+        background: #554438;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #ffc098;
+        outline-offset: 3px;
+      }
+      svg {
+        display: block;
+        margin: auto;
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .actions {
+        position: absolute;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        padding: 4px 6px;
+        border-radius: 40px;
+        border: 1px solid #686050;
+        background: #292722ed;
+      }
+      .corner {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+      }
+      #info {
+        left: 64px;
+      }
+      #back {
+        left: 12px;
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        color: inherit;
+      }
+      #full {
+        right: 16px;
+      }
+      #toggle {
+        margin-left: 7px;
+      }
+      .meta {
+        position: absolute;
+        bottom: 90px;
+        left: 8px;
+        right: 8px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .meta strong {
+        display: block;
+        font:
+          normal clamp(19px, 2.1vw, 30px)/1.18 Georgia,
+          serif;
+      }
+      .meta p {
+        margin: 5px 0;
+        color: #ccbdab;
+        font-size: 13px;
+      }
+      .meta:not(.show) {
+        display: none;
+      }
+      dialog {
+        border: 1px solid #665d50;
+        border-radius: 8px;
+        background: #282722;
+        color: inherit;
+        padding: 22px;
+        max-width: min(440px, 90vw);
+        max-height: 85dvh;
+      }
+      dialog::backdrop {
+        background: #14130fd1;
+      }
+      dialog header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        font:
+          normal 30px Georgia,
+          serif;
+        margin: 0;
+      }
+      p {
+        margin: 0.8em 0;
+      }
+      a {
+        color: #ffd1a7;
+      }
+      .scale {
+        display: inline-block;
+        width: 70px;
+        height: 6px;
+        margin: 0 6px;
+        background: linear-gradient(90deg, #707566, #da8f5d, #fbdfae);
+      }
+      @media (max-height: 500px) {
+        .meta {
+          bottom: 69px;
+        }
+        .actions {
+          bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        class="stage"
+        role="img"
+        aria-describedby="canvasDesc"
+        aria-label="Measured tissue with a magnifying lens"
+      ></canvas
+      ><span class="sr" id="canvasDesc"></span>
+      <a
+        id="back"
+        class="corner"
+        aria-label="Return to the 3D specimen"
+        title="Return to the 3D specimen"
+        href="#tissue"
+        target="_parent"
+        ><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" /></svg
+      ></a>
+      <button
+        id="info"
+        class="corner"
+        aria-label="About this field comparison"
+        title="About this field comparison"
+      >
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 11v5m0-9v.5" />
+        </svg>
+      </button>
+      <button
+        id="full"
+        class="corner"
+        aria-label="Enter fullscreen"
+        title="Enter fullscreen"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+        </svg>
+      </button>
+      <div class="actions" role="group" aria-label="Inspect the fourth field">
+        <button id="a" aria-label="Field A" title="Field A" aria-pressed="true">
+          A</button
+        ><button
+          id="b"
+          aria-label="Field B"
+          title="Field B"
+          aria-pressed="false"
+        >
+          B</button
+        ><button
+          id="toggle"
+          aria-label="Count the cells"
+          title="Count the cells"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M5 18V11m5 7V5m5 13V9m5 9v-4" />
+          </svg>
+        </button>
+      </div>
+      <div class="meta">
+        <strong id="headline"></strong>
+        <p id="reading"></p>
+      </div>
+      <dialog id="method" aria-labelledby="name">
+        <header>
+          <h1 id="name">One field apart</h1>
+          <button id="close" aria-label="Close">×</button>
+        </header>
+        <p>
+          Keep three microscope fields and change the fourth. A completes the
+          atlas plan. B is the unused field closest to A in cell count. The lens
+          enlarges the circled site. The outlined square is the 512 × 512 pixel
+          field included in the tally.
+        </p>
+        <p id="heading"></p>
+        <p id="legend"></p>
+        <p>
+          Each dot is a measured cell center in healthy human duodenum from
+          donor B006. Dot size is illustrative. The planner used Cytokeratin,
+          CD45 and Vimentin. Only cytokeratin is drawn here. Count the cells to
+          compare enterocyte share in the four fields with the whole section.
+        </p>
+        <p>
+          Hickey et al. · CODEX · CC0.
+          <a href="https://doi.org/10.5061/dryad.pk0p2ngrf"
+            >Source measurements</a
+          >
+          ·
+          <a
+            href="https://github.com/MarinJursic/gut-tissue-atlas/blob/v1.3.0/docs/field-protocol.md"
+            >Atlas protocol</a
+          >
+        </p>
+      </dialog>
+      <div id="status" role="status" class="sr"></div>
+    </main>
+    <script>
+      const raw=/* INLINE_DATA */;
+    </script>
+    <script>
+      /* INLINE_JS */
+    </script>
+  </body>
+</html>

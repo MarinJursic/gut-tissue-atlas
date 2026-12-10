@@ -1,4 +1,5 @@
 import "./style.css";
+import lensPage from "atlas:field-lens";
 import { fieldPlanner } from "./field-planner.js";
 import study from "../public/data/study.json";
 import packedProfiles from "../public/data/profiles.bin";
@@ -30,18 +31,23 @@ function initialize() {
     ),
     mask: packedMask,
   };
-  const mobile = matchMedia("(max-width:720px)").matches;
+
   const s = {
-    mode: mobile ? "slice" : "volume",
-    layer: mobile ? 8 : 16,
-    encoding: "count",
+    mode: "volume",
+    layer: 16,
+    encoding: "relief",
     spacing: "spread",
     selected: null,
-    yaw: -0.91,
-    tilt: 1.36,
+    yaw: 1.38,
+    tilt: 1.39,
     zoom: 1,
   };
-  let view = "plan";
+  let view = "specimen";
+  const marks = Array.from({ length: study.sections.length }, () => {
+    const mark = document.createElement("i");
+    document.querySelector(".section-marks").append(mark);
+    return mark;
+  });
   const planner = fieldPlanner();
   const scene = pointScene($("cloud"), $("overlay"), data, s, (i) => {
     s.selected = i;
@@ -54,6 +60,11 @@ function initialize() {
     $("volume").setAttribute("aria-pressed", String(!flat));
     $("slice").setAttribute("aria-pressed", String(flat));
     $("layer").value = s.layer;
+    marks.forEach((mark, i) =>
+      mark.classList.toggle("active", i + 1 === s.layer),
+    );
+    $("reliefNote").hidden = s.encoding !== "relief";
+    $("legMin").parentElement.hidden = s.encoding === "relief";
     $("layerOut").textContent = sid(s.layer) + " / 16";
     const z = (s.layer - 1) * study.spacingUm;
     $("layer").setAttribute(
@@ -72,7 +83,7 @@ function initialize() {
       "aria-label",
       flat
         ? "Two-dimensional section. Click to inspect a profile, or use Enter and arrow keys."
-        : "Three-dimensional cell-profile point cloud. Drag or use arrow keys to rotate. Enter inspects a profile.",
+        : "3D duodenum. Drag or use arrow keys to rotate. Pinch or use plus and minus to zoom. Enter inspects a measured profile.",
     );
     $("profileText").hidden = s.selected === null;
     if (s.selected !== null) {
@@ -99,6 +110,12 @@ function initialize() {
   }
   function show(name) {
     view = name;
+    document.body.dataset.view = name;
+    $("fieldLens").hidden = name !== "lens";
+    if (name === "lens" && !$("lensFrame").hasAttribute("srcdoc")) {
+      $("lensFrame").srcdoc = lensPage;
+    }
+    if ($("studies").open) $("studies").close();
     $("fieldPlan").hidden = name !== "plan";
     $("navPlan").setAttribute("aria-pressed", String(name === "plan"));
     const exp = name === "experiment";
@@ -149,6 +166,7 @@ function initialize() {
   };
   const routes = {
     plan: "plan",
+    lens: "lens",
     muc2: "markers",
     tissue: "specimen",
     packing: "experiment",
@@ -158,7 +176,7 @@ function initialize() {
     $("main").focus();
   };
   function route() {
-    show(routes[location.hash.slice(1)] || "plan");
+    show(routes[location.hash.slice(1)] || "specimen");
   }
   for (const [id, hash] of [
     ["navPlan", "plan"],
@@ -176,8 +194,8 @@ function initialize() {
     <h3>Masked MUC2 in eight donors</h3><p>The marker study uses separate 2D CODEX sections published by Hickey et al. One 1,800-cell duodenum patch per donor is evaluated using models trained on the other seven donors. Inputs are nine other measured protein markers, with optional means over 8 or 24 neighboring cells. MUC2 and annotation labels are excluded from all inputs. Lines around a selected cell show the neighbors used by its spatial model. Color uses a shared training-derived scale. Select a cell to read its unclipped values. Model selection uses inner donor holdouts. The source supplies tissue-normalized fluorescence in z units. A fixed-scale smooth absolute loss is an exploratory follow-up. <a href="https://doi.org/10.5061/dryad.pk0p2ngrf" target="_blank" rel="noreferrer">CC0 source data</a>.</p>
     <p>The cell-only and neighborhood models averaged 0.3027 and 0.3007 mean absolute error across donors. Neighbors helped in three of eight donors. A constant training median scored 0.1981. <a href="https://doi.org/10.1038/s41586-023-05915-x">Source paper</a>.</p>
     <h3>One duodenum, sixteen sections</h3><p>Han et al. imaged healthy human duodenum block B014-H-a1 from one donor with CODEX on an Akoya PhenoCycler-Fusion 2.0 at 40×. Space-map registered the serial sections. A dot marks a segmented profile. Adjacent sections can intersect the same physical cell.</p>
-    <h3>Geometry and color</h3><p>Supplementary Dataset 2 contains ${fmt(study.total)} profiles. The viewer samples ${fmt(study.displayPerSection)} per section. X and Y use aligned image coordinates in registration pixels. Section centers are 5 µm apart, relative to S01. Both 3D spacing settings exaggerate depth for inspection. Lateral physical calibration is unavailable in this table.</p>
-    <p>Local count uses every source profile in a ${study.bin} × ${study.bin} pixel bin. Section depth and count are the available color fields. The count scale saturates at the training 99th percentile. Volume shading adds a depth cue. The coordinate file contains no per-cell protein-marker intensities.</p>
+    <h3>Geometry and color</h3><p>Supplementary Dataset 2 contains ${fmt(study.total)} profiles. The relief uses all profiles. The point view samples ${fmt(study.displayPerSection)} per section. X and Y use aligned image coordinates in registration pixels. Section centers are 5 µm apart, relative to S01. Both 3D spacing settings exaggerate depth for inspection. Lateral physical calibration is unavailable in this table.</p>
+    <p>Local count uses every source profile in a ${study.bin} × ${study.bin} pixel bin. In relief view the copper section is the current selection. The two point-cloud views color profiles by section depth or local count. The count scale saturates at the training 99th percentile. Volume shading adds a depth cue. The coordinate file contains no per-cell protein-marker intensities.</p>
     <h3>Predicting local packing</h3><p>Four ridge regressions predict S13–S16 from S11 and S12. Inputs are the counts in the same bin and the mean of its eight neighbors in each observed section. Each horizon uses earlier section pairs and targets wholly within S01–S12 for training. Scaling is fitted on training inputs. The baseline repeats S12.</p>
     <p>Evaluation covers ${fmt(study.maskBins)} bins averaging at least one profile across training sections. The two maps use this same field and scale. The mean absolute error across ${fmt(study.testBins)} observations was ${study.model.toFixed(2)} profiles per bin for the model and ${study.baseline.toFixed(2)} for the baseline.</p>
     <h3>Scope and reuse</h3><p>One registered specimen supports a within-block comparison. Section bins are spatially correlated. Alignment used the published full stack. Section loss, deformation and segmentation can affect counts. This experiment evaluates morphology after registration.</p>
@@ -200,6 +218,33 @@ function initialize() {
       )
         dialog.close();
     };
+  });
+  $("specNotes").onclick = () => {
+    $("studies").close();
+    $("methods").showModal();
+  };
+  const full = $("stageFull");
+  if (!document.fullscreenEnabled) full.hidden = true;
+  full.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      full.hidden = true;
+    }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    const label = document.fullscreenElement
+      ? "Exit fullscreen"
+      : "Enter fullscreen";
+    full.title = label;
+    full.setAttribute("aria-label", label);
+  });
+  $("cloud").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      s.selected = null;
+      update();
+    }
   });
   route();
 }

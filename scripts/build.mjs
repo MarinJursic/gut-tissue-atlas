@@ -2,6 +2,16 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 const output = new URL("../outputs/", import.meta.url);
+const lensFiles = await Promise.all(
+  [
+    "src/field-lens/index.html",
+    "src/field-lens/view.js",
+    "public/data/field-lens.json",
+  ].map((path) => readFile(new URL("../" + path, import.meta.url), "utf8")),
+);
+const lens = lensFiles[0]
+  .replace("/* INLINE_DATA */", () => lensFiles[2])
+  .replace("/* INLINE_JS */", () => lensFiles[1]);
 const worker = await build({
   entryPoints: ["src/field-import.worker.js"],
   bundle: true,
@@ -17,11 +27,19 @@ const result = await build({
   minify: true,
   write: false,
   outdir: "out",
-  loader: { ".woff2": "dataurl", ".bin": "binary" },
+  loader: { ".woff2": "dataurl", ".bin": "binary", ".webp": "dataurl" },
   plugins: [
     {
       name: "import-worker-source",
       setup(builder) {
+        builder.onResolve({ filter: /^atlas:field-lens$/ }, () => ({
+          path: "lens",
+          namespace: "lens",
+        }));
+        builder.onLoad({ filter: /.*/, namespace: "lens" }, () => ({
+          contents: lens,
+          loader: "text",
+        }));
         builder.onResolve({ filter: /^atlas:field-worker$/ }, () => ({
           path: "worker",
           namespace: "atlas",

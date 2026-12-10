@@ -45,7 +45,60 @@ async function open(w, h, mobile = false) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.goto(src);
+  const surface = page.locator('#cloud[data-surface="relief"]');
+  await surface.waitFor();
+  assert.deepEqual(await surface.boundingBox(), {
+    x: 0,
+    y: 0,
+    width: w,
+    height: h,
+  });
+  await expect(page.locator("body > header")).toBeHidden();
+  await expect(page.locator("body > footer")).toBeHidden();
+  if (capture && (w === 1440 || w === 390)) {
+    await page.screenshot({
+      path: output + (mobile ? "/specimen-mobile.jpg" : "/specimen-cover.jpg"),
+      quality: 90,
+    });
+  }
+  if (w === 1440) {
+    await page.locator("#stageFull").click();
+    await expect(page.locator("#stageFull")).toHaveAttribute(
+      "aria-label",
+      "Exit fullscreen",
+    );
+    await page.locator("#stageFull").click();
+    await expect(page.locator("#stageFull")).toHaveAttribute(
+      "aria-label",
+      "Enter fullscreen",
+    );
+    await page.locator("#studyIndex").click();
+    await page.getByRole("link", { name: "Inspect the fourth field" }).click();
+    const lens = page.frameLocator("#lensFrame");
+    await lens.locator("canvas").waitFor();
+    if (capture) {
+      await page.mouse.move(0,0);
+      await frame(page);
+      await page.screenshot({path:output + "/fourth-field.jpg",quality:90,scale:"css"});
+    }
+    await lens.getByRole("button", { name: "Count the cells" }).click();
+    await expect(lens.locator("#reading")).toContainText("212 of 770");
+    await lens.getByRole("button", { name: "Field B" }).click();
+    await expect(lens.locator("#reading")).toContainText("318 of 768");
+    await lens.getByRole("link", { name: "Return to the 3D specimen" }).click();
+    await expect(surface).toBeVisible();
+    const layer = page.locator("#layer");
+    await layer.press("ArrowLeft");
+    await expect(layer).toHaveAttribute(
+      "aria-valuetext",
+      "Section 15, relative depth 70 micrometers",
+    );
+    await layer.press("End");
+  }
+  await page.locator("#studyIndex").click();
+  await page.getByRole("link", { name: "Plan microscope fields" }).click();
   await page.locator("#planCanvas").waitFor();
+  await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
   await frame(page);
   assert.ok(
@@ -314,7 +367,6 @@ try {
   await p.locator("#navSpec").click();
   const canvas = p.locator("#cloud");
   await p.locator("#cloud[data-rendered]").waitFor();
-  if (capture) await p.screenshot({ path: output + "/specimen.png" });
   const snap = async () => digest(await canvas.screenshot());
   const before = await snap(),
     r = await canvas.boundingBox(),
@@ -337,6 +389,12 @@ try {
   await closeDialog(p);
   await p.locator("#slice").click();
   await p.locator("#layer").fill("7");
+  await frame(p);
+  if (capture) {
+    await p.locator("#layer").blur();
+    await p.mouse.move(0, 0);
+    await p.screenshot({ path: output + "/specimen.png", scale: "css" });
+  }
   await settings(p, "specSettings");
   await p.locator("#encoding").selectOption("depth");
   await expect(p.locator("#legMax")).toHaveText("75 µm");
@@ -344,13 +402,18 @@ try {
   await canvas.press("Enter");
   await inspectProfile(p);
   await expect(p.locator("#profileText")).toContainText("S07");
+  await settings(p, "specSettings");
   await p.locator("#zoomIn").click();
+  await closeDialog(p);
   await frame(p);
   const zoomed = await snap();
+  await settings(p, "specSettings");
   await p.locator("#reset").click();
+  await closeDialog(p);
   await frame(p);
   assert.notEqual(await snap(), zoomed);
-  await p.locator("#navExp").click();
+  await p.locator("#studyIndex").click();
+  await p.getByRole("link", { name: "Predict tissue packing" }).click();
   await settings(p, "packingSettings");
   await expect(p.locator("#baseScore")).toHaveText(study.baseline.toFixed(2));
   await expect(p.locator("#modelScore")).toHaveText(study.model.toFixed(2));
@@ -406,6 +469,7 @@ try {
   await inspectMarker(mobile, "B012", "spatial");
   await checkNeighbors(mobile, "B012", "spatial");
   await mobile.locator("#navSpec").click();
+  await mobile.locator("#slice").tap();
   await expect(mobile.locator("#slice")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -413,13 +477,17 @@ try {
   await mobile.locator("#cloud[data-rendered]").waitFor();
   await mobile.locator("#cloud").press("Enter");
   await inspectProfile(mobile);
-  await mobile.locator("#navExp").click();
+  await mobile.locator("#studyIndex").tap();
+  await mobile.getByRole("link", { name: "Predict tissue packing" }).tap();
   await mapValues(mobile, 13, "model");
   await mobile.close();
   for (const width of [320, 768, 1024]) {
     const p = await open(width, 800);
     for (const id of ["navSpec", "navExp", "navMarker", "navPlan"]) {
-      await p.locator("#" + id).click();
+      if (id === "navExp") {
+        await p.locator("#studyIndex").click();
+        await p.getByRole("link", { name: "Predict tissue packing" }).click();
+      } else await p.locator("#" + id).click();
       await frame(p);
       assert.equal(
         await p.evaluate(

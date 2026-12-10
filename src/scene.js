@@ -1,5 +1,7 @@
 import { palette, binOf } from "./geometry.js";
 
+import { sectionRelief } from "./relief.js";
+
 export function pointScene(canvas, overlay, data, state, select) {
   const ctx = canvas.getContext("2d"),
     pen = overlay.getContext("2d");
@@ -28,9 +30,21 @@ export function pointScene(canvas, overlay, data, state, select) {
     height = 0,
     dpr = 1;
   let image, zBuffer;
+  let opening = null;
+  let opened = false;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function settle() {
+    opened = true;
+    opening = null;
+  }
+  const relief = sectionRelief(draw, () => {
+    document.getElementById("loadError").hidden = false;
+    document.getElementById("loadError").textContent =
+      "Section texture unavailable. Showing measured profiles.";
+  });
   function reset() {
-    state.yaw = -0.91;
-    state.tilt = 1.36;
+    state.yaw = 1.38;
+    state.tilt = 1.39;
     state.zoom = 1;
     draw();
   }
@@ -46,48 +60,97 @@ export function pointScene(canvas, overlay, data, state, select) {
     dpr = Math.min(window.devicePixelRatio || 1, 1.8);
     const w = Math.round(width * dpr),
       h = Math.round(height * dpr);
-    if (canvas.width !== w || canvas.height !== h || !image) {
+    if (canvas.width !== w || canvas.height !== h) {
       canvas.width = overlay.width = w;
       canvas.height = overlay.height = h;
-      image = ctx.createImageData(w, h);
-      zBuffer = new Float32Array(w * h);
+      image = undefined;
+      zBuffer = undefined;
     }
-    const pixels = image.data;
-    pixels.fill(0);
-    zBuffer.fill(-Infinity);
     const flat = state.mode === "slice";
-    const yaw = flat ? 0 : state.yaw,
+    if (
+      !opened &&
+      !flat &&
+      state.encoding === "relief" &&
+      canvas.dataset.surface === "relief"
+    ) {
+      if (reduce.matches) settle();
+      else opening ??= performance.now();
+    }
+    const progress =
+      opening === null ? 1 : Math.min(1, (performance.now() - opening) / 1400);
+    const unfolded =
+      opening === null && !opened && !reduce.matches
+        ? 0
+        : 1 - (1 - progress) ** 3;
+    if (opening !== null && (progress >= 1 || reduce.matches)) settle();
+    const yaw = flat ? 0 : state.yaw - 0.14 * (1 - unfolded),
       tilt = flat ? 0 : state.tilt;
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       ct = Math.cos(tilt),
       st = Math.sin(tilt);
-    const gap = state.spacing === "spread" ? 385 : 62;
-    const scale =
-      (flat
-        ? Math.min(width / 15800, height / 18100)
-        : Math.min(width / 17100, height / 11600)) * state.zoom;
+    const plated = state.encoding === "relief";
+    const gap = state.spacing === "spread" ? (plated ? 142 : 385) : 62;
+    // Separate the upper three sheets progressively for inspection.
+    const spacing = (section) => {
+      const lifted = Math.max(0, section - Math.max(1, state.layer - 3));
+      const extra =
+        plated && state.spacing === "spread"
+          ? (660 * unfolded * lifted * (lifted + 1)) / 2
+          : 0;
+      return (section - 1) * gap + extra;
+    };
+    const middle = spacing(state.layer) / 2;
+    const zAt = (section) => (flat ? 0 : spacing(section) - middle);
+    let scale = 1;
     const centerX = 10900,
       centerY = 11400;
-    const roll = flat ? 0 : -0.26,
+    const roll = flat ? 0 : width < height ? -1.14 : -0.4,
       cr = Math.cos(roll),
       sr = Math.sin(roll);
+    let cx = width * 0.5,
+      pyCenter = height * 0.485;
     function project(x, y, section) {
       const vx = x - centerX,
         vy = y - centerY,
-        vz = flat ? 0 : (section - (state.layer + 1) / 2) * gap;
+        vz = zAt(section);
       const rx = vx * cy - vy * sy,
         ry = vx * sy + vy * cy;
       const dy = ry * ct - vz * st;
       return [
-        width * 0.5 + (rx * cr - dy * sr) * scale,
-        height * 0.5 + (rx * sr + dy * cr) * scale,
+        cx + (rx * cr - dy * sr) * scale,
+        pyCenter + (rx * sr + dy * cr) * scale,
         ry * st + vz * ct,
       ];
     }
     projector = project;
     start = flat ? (state.layer - 1) * per : 0;
     end = state.layer * per;
+    // Fit the field in its current orientation before applying the user's zoom.
+    // The sample spans every displayed plane, including each end of the stack.
+    let minX = Infinity,
+      minY = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
+    for (let i = start; i < end; i += 13) {
+      const [x, y] = project(
+        profiles[3 * i] / 16,
+        profiles[3 * i + 1] / 16,
+        1 + Math.floor(i / per),
+      );
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+    const fit =
+      Math.min(
+        (width * (width < height ? 0.92 : 0.82)) / Math.max(1, maxX - minX),
+        ((height - 110) * 0.88) / Math.max(1, maxY - minY),
+      ) * state.zoom;
+    cx += (cx - (minX + maxX) / 2) * fit;
+    pyCenter += (pyCenter - (minY + maxY) / 2) * fit;
+    scale *= fit;
     const radius = Math.max(
       1.0,
       Math.min(
@@ -98,20 +161,33 @@ export function pointScene(canvas, overlay, data, state, select) {
           Math.min(1.3, Math.max(0.83, width / 850)),
       ),
     );
+    ctx.clearRect(0, 0, w, h);
+    const textured =
+      plated && relief(ctx, project, state.layer, tilt, dpr, flat);
+    let pixels;
+    if (!textured) {
+      image ??= ctx.createImageData(w, h);
+      zBuffer ??= new Float32Array(w * h);
+      pixels = image.data;
+      pixels.fill(0);
+      zBuffer.fill(-Infinity);
+    }
+    canvas.dataset.surface = textured ? "relief" : "points";
     for (let i = start; i < end; i++) {
       const section = Math.floor(i / per) + 1,
         x = profiles[i * 3] / 16 - centerX,
         y = profiles[i * 3 + 1] / 16 - centerY;
-      const rz = flat ? 0 : (section - (state.layer + 1) / 2) * gap,
+      const rz = zAt(section),
         ry = x * sy + y * cy;
       const rx = x * cy - y * sy,
         dyScreen = ry * ct - rz * st;
-      const sx = width * 0.5 + (rx * cr - dyScreen * sr) * scale,
-        py = height * 0.5 + (rx * sr + dyScreen * cr) * scale;
+      const sx = cx + (rx * cr - dyScreen * sr) * scale,
+        py = pyCenter + (rx * sr + dyScreen * cr) * scale;
       const depth = ry * st + rz * ct;
       screenX[i] = sx;
       screenY[i] = py;
       depths[i] = depth;
+      if (textured) continue;
       const px = sx * dpr,
         pyD = py * dpr;
       if (px < 0 || px >= w || pyD < 0 || pyD >= h) continue;
@@ -152,7 +228,7 @@ export function pointScene(canvas, overlay, data, state, select) {
       }
     }
     // Screen-space depth differences shade overlapping surfaces of the point cloud.
-    if (!flat) {
+    if (!flat && !textured) {
       const offset = Math.max(2, Math.round(3 * dpr));
       for (let y = offset; y < h - offset; y++) {
         for (let x = offset; x < w - offset; x++) {
@@ -171,64 +247,11 @@ export function pointScene(canvas, overlay, data, state, select) {
         }
       }
     }
-    ctx.putImageData(image, 0, 0);
+    if (!textured) ctx.putImageData(image, 0, 0);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
     pen.clearRect(0, 0, width, height);
     pen.font = "10px ui-monospace, monospace";
     pen.lineWidth = 1;
-    if (!flat) {
-      // Label observed endpoints at the right silhouette of their respective slices.
-      if (width > 550 && state.layer > 1) {
-        for (const sec of [1, state.layer]) {
-          const first = (sec - 1) * per;
-          let edge = first;
-          for (let j = first + 1; j < first + per; j++)
-            if (screenX[j] > screenX[edge]) edge = j;
-          const x = screenX[edge],
-            y = screenY[edge],
-            tx = Math.min(width - 34, x + 35);
-          if (x < width - 48 && y > 15 && y < height - 15) {
-            pen.strokeStyle = "#898977";
-            pen.beginPath();
-            pen.moveTo(x + 3, y);
-            pen.lineTo(tx - 3, y);
-            pen.stroke();
-            pen.fillStyle = "#5a5e54";
-            pen.fillText("S" + String(sec).padStart(2, "0"), tx, y + 3);
-          }
-        }
-      }
-      const base = project(centerX, centerY, 1);
-      const axes = [
-        [1800, 0, 0, "X"],
-        [0, 1800, 0, "Y"],
-        [0, 0, 1800 / gap, "Z"],
-      ];
-      const factor = 20 / (1800 * scale);
-      for (const [x, y, z, letter] of axes) {
-        const p = project(centerX + x, centerY + y, 1 + z);
-        const dx = (p[0] - base[0]) * factor,
-          dy = (p[1] - base[1]) * factor;
-        const ax = 34,
-          ay = height - 30;
-        pen.beginPath();
-        pen.moveTo(ax, ay);
-        pen.lineTo(ax + dx, ay + dy);
-        pen.strokeStyle = "#909383";
-        pen.stroke();
-        pen.fillStyle = "#60665c";
-        pen.fillText(letter, ax + dx * 1.35 - 3, ay + dy * 1.35 + 3);
-      }
-    } else {
-      const px = 1000 * scale;
-      pen.strokeStyle = "#939787";
-      pen.beginPath();
-      pen.moveTo(15, height - 14);
-      pen.lineTo(15 + px, height - 14);
-      pen.stroke();
-      pen.fillStyle = "#60665c";
-      pen.fillText("1,000 reg. px", 15, height - 20);
-    }
     const p = state.selected;
     if (p !== null && p >= start && p < end) {
       const x = screenX[p],
@@ -244,6 +267,7 @@ export function pointScene(canvas, overlay, data, state, select) {
       pen.lineTo(x + 30, y - 15);
       pen.stroke();
     }
+    if (opening !== null || (!opened && textured && !flat)) draw();
     canvas.dataset.rendered = String(
       (Number(canvas.dataset.rendered) || 0) + 1,
     );
@@ -259,7 +283,9 @@ export function pointScene(canvas, overlay, data, state, select) {
     let best = null,
       nearest = maxDistance ** 2,
       front = -Infinity;
-    for (let i = start; i < end; i++) {
+    // Inspect the highlighted section in relief mode. Point mode exposes the entire cloud.
+    const first = state.encoding === "relief" ? end - per : start;
+    for (let i = first; i < end; i++) {
       const dist = (x - screenX[i]) ** 2 + (y - screenY[i]) ** 2;
       if (
         dist < nearest - 0.3 ||
@@ -273,8 +299,24 @@ export function pointScene(canvas, overlay, data, state, select) {
     if (best !== null) select(best);
   }
   let pointer = null;
+  const touches = new Map();
+  let pinch = 0;
+  const separation = () => {
+    const [a, b] = touches.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    settle();
+    canvas.setPointerCapture(e.pointerId);
+    if (e.pointerType === "touch") {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size > 1) {
+        pinch = separation();
+        pointer = null;
+        return;
+      }
+    }
     pointer = {
       id: e.pointerId,
       x: e.clientX,
@@ -283,9 +325,17 @@ export function pointScene(canvas, overlay, data, state, select) {
       lastY: e.clientY,
       drag: false,
     };
-    canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", (e) => {
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size > 1) {
+        const distance = separation();
+        if (pinch && distance) zoom(distance / pinch);
+        pinch = distance;
+        return;
+      }
+    }
     if (!pointer || e.pointerId !== pointer.id) return;
     if (Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4)
       pointer.drag = true;
@@ -298,6 +348,7 @@ export function pointScene(canvas, overlay, data, state, select) {
     pointer.lastY = e.clientY;
   });
   canvas.addEventListener("pointerup", (e) => {
+    touches.delete(e.pointerId);
     if (!pointer || pointer.id !== e.pointerId) return;
     if (!pointer.drag) {
       const r = canvas.getBoundingClientRect();
@@ -305,7 +356,10 @@ export function pointScene(canvas, overlay, data, state, select) {
     }
     pointer = null;
   });
-  canvas.addEventListener("pointercancel", () => (pointer = null));
+  canvas.addEventListener("pointercancel", (e) => {
+    touches.delete(e.pointerId);
+    if (pointer?.id === e.pointerId) pointer = null;
+  });
   function zoom(factor) {
     state.zoom = Math.max(0.65, Math.min(3, state.zoom * factor));
     draw();
@@ -328,10 +382,12 @@ export function pointScene(canvas, overlay, data, state, select) {
       state.selected >= start &&
       state.selected < end
     ) {
-      select(start + ((state.selected - start + 1) % (end - start)));
+      const first = state.encoding === "relief" ? end - per : start;
+      select(first + ((state.selected - first + 1) % (end - first)));
     } else pickAt(width * 0.5, height * 0.5, Math.max(width, height));
   }
   canvas.addEventListener("keydown", (e) => {
+    settle();
     const deltas = {
       ArrowLeft: [-0.12, 0],
       ArrowRight: [0.12, 0],

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 · 2026-12-10
+
+The atlas opens on the 16-section duodenum specimen. Rotate the measured density relief, scrub through its sections or switch to a flat section. A studies menu opens the field planner, MUC2 comparison and packing study.
+
 ## 1.3.0 · 2026-12-09
 
 Added the donor-held-out field planner, browser-local scout import, a Python CLI, QuPath polygon export and a verified B006 example. Compared four equal-area strategies and an exploratory high/low grouping rule. Four-field error was 16.22 points for the primary planner, 15.24 for the follow-up and 20.80 for random selection. Added per-donor results, budget sensitivity and a narrated walkthrough.

@@ -14,7 +14,7 @@
       /* ATLAS_CSS */
     </style>
   </head>
-  <body>
+  <body data-view="specimen">
     <a class="skip" href="#main">Skip to viewer</a>
     <header>
       <span class="brand">Gut Tissue Atlas</span
@@ -23,7 +23,7 @@
       </button>
     </header>
     <main id="main" tabindex="-1">
-      <section id="fieldPlan" class="view" aria-labelledby="fieldTitle">
+      <section hidden id="fieldPlan" class="view" aria-labelledby="fieldTitle">
         <div class="intro">
           <h1 id="fieldTitle">Field plan</h1>
           <p>Choose representative fields for follow-up imaging.</p>
@@ -112,47 +112,25 @@
           ><button id="clearCell" aria-label="Clear selected cell">×</button>
         </div>
       </section>
-      <section hidden id="specimen" class="view" aria-labelledby="specTitle">
-        <div class="intro">
-          <h1 id="specTitle">Duodenum</h1>
-          <p>16 serial tissue sections</p>
-        </div>
+      <section id="specimen" class="view" aria-labelledby="specTitle">
+        <h1 class="visually-hidden" id="specTitle">Duodenum in sixteen sections</h1>
         <div class="scene" id="scene">
-          <canvas
-            id="cloud"
-            tabindex="0"
-            role="img"
-            aria-label="Rotate the specimen"
-          ></canvas
-          ><canvas id="overlay" aria-hidden="true"></canvas>
+          <canvas id="cloud" tabindex="0" role="img" aria-label="Rotate the specimen"></canvas>
+          <canvas id="overlay" aria-hidden="true"></canvas>
         </div>
-        <div class="context">
-          <div class="twin">
-            <button id="volume" aria-pressed="true">3D volume</button
-            ><button id="slice" aria-pressed="false">2D slice</button>
+        <div class="stage-index"><button id="studyIndex" class="instrument" aria-label="Open atlas studies" title="Open atlas studies" data-dialog="studies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><rect x="14" y="15" width="7" height="5" rx="1"/></svg></button></div>
+        <div class="stage-full"><button id="stageFull" class="instrument" aria-label="Enter fullscreen" title="Enter fullscreen" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+        <div class="spec-dock" role="group" aria-label="Specimen controls">
+          <div class="stage-modes"><button id="volume" class="instrument" aria-label="3D volume" title="3D volume" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button><button id="slice" class="instrument" aria-label="2D slice" title="2D slice" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 12 9-5 9 5-9 5z"/></svg></button></div>
+          <div class="section-track" title="Scrub through the sections">
+            <div class="section-marks" aria-hidden="true"></div>
+            <label class="visually-hidden" for="layer">Serial section</label>
+            <input id="layer" aria-label="Serial section" type="range" min="1" max="16" value="16">
+            <output id="layerOut" for="layer"></output>
           </div>
-          <div class="layer-label">
-            <label for="layer">Section</label
-            ><output id="layerOut" for="layer"></output>
-          </div>
-          <input
-            id="layer"
-            aria-label="Serial section"
-            type="range"
-            min="1"
-            max="16"
-            value="16"
-          />
-          <button class="under" data-dialog="specSettings">
-            View settings
-          </button>
+          <button id="specOptions" class="instrument" aria-label="Specimen settings" title="Specimen settings" data-dialog="specSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
         </div>
         <div class="readout" id="profileText" aria-live="polite" hidden></div>
-        <div class="scene-tools">
-          <button id="zoomOut" aria-label="Zoom out">−</button
-          ><button id="zoomIn" aria-label="Zoom in">+</button
-          ><button id="reset" aria-label="Reset camera">↺</button>
-        </div>
       </section>
       <section hidden id="experiment" class="view" aria-labelledby="expTitle">
         <div class="intro">
@@ -193,6 +171,7 @@
           </button>
         </div>
       </section>
+      <section hidden id="fieldLens" aria-label="One field apart"><iframe id="lensFrame" title="Inspect the fourth microscope field" allow="fullscreen"></iframe></section>
     </main>
     <footer>
       <nav aria-label="Atlas views">
@@ -258,6 +237,14 @@
       </dl>
       <p id="mThreshold"></p>
     </dialog>
+    <dialog id="studies" aria-labelledby="studiesTitle">
+      <div class="dialog-top"><h2 id="studiesTitle">Atlas studies</h2><button class="close" aria-label="Close studies">×</button></div>
+      <a href="#plan">Plan microscope fields <span>↗</span></a>
+      <a href="#lens">Inspect the fourth field <span>↗</span></a>
+      <a href="#muc2">Compare MUC2 predictions <span>↗</span></a>
+      <a href="#packing">Predict tissue packing <span>↗</span></a>
+      <button id="specNotes" class="under">Study notes and sources</button>
+    </dialog>
     <dialog id="specSettings" aria-labelledby="specSettingsTitle">
       <div class="dialog-top">
         <h2 id="specSettingsTitle">View settings</h2>
@@ -265,6 +252,7 @@
       </div>
       <label for="encoding">Color field</label
       ><select id="encoding">
+        <option value="relief">Section relief</option>
         <option value="count">Local profile count</option>
         <option value="depth">Section depth</option>
       </select>
@@ -278,6 +266,8 @@
           <option value="tight">Compact</option>
         </select>
       </div>
+      <p id="reliefNote">One duodenum, 16 aligned sections. Each surface follows the local density of measured profiles. Copper marks the exposed section. Select it to inspect a sampled profile. Light and spacing reveal the layers.</p>
+      <div class="camera-tools" aria-label="Camera"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="reset">Reset camera</button></div>
       <p id="stageHint"></p>
       <button id="pick" class="under">Inspect a profile</button>
     </dialog>

@@ -1,0 +1,70 @@
+WEBVTT
+
+1
+00:00:00.240 --> 00:00:03.227
+You can image only four small areas of this gut
+tissue.
+
+2
+00:00:03.387 --> 00:00:05.712
+Which four would best represent the whole section?
+
+3
+00:00:06.302 --> 00:00:07.484
+Choose four fields.
+
+4
+00:00:07.644 --> 00:00:13.916
+The atlas uses three measured proteins to find four
+squares whose combined mix resembles the section.
+
+5
+00:00:14.506 --> 00:00:17.450
+To see why location matters, keep three squares
+fixed.
+
+6
+00:00:17.610 --> 00:00:19.125
+We'll change just the fourth.
+
+7
+00:00:19.715 --> 00:00:25.261
+With field A, 27.5 percent of the cells in all four
+squares are enterocytes.
+
+8
+00:00:25.421 --> 00:00:26.999
+These cells line the intestine.
+
+9
+00:00:27.589 --> 00:00:28.676
+Swap A for B.
+
+10
+00:00:28.836 --> 00:00:31.033
+They contain nearly the same number of cells.
+
+11
+00:00:31.623 --> 00:00:35.634
+With B, the enterocyte share rises to 41.4 percent.
+
+12
+00:00:35.794 --> 00:00:38.631
+The whole section is 29.5 percent.
+
+13
+00:00:38.791 --> 00:00:39.763
+A was closer.
+
+14
+00:00:40.773 --> 00:00:43.674
+Back in the atlas, export the original four fields.
+
+15
+00:00:44.264 --> 00:00:46.824
+Open the file on the matching image in QuPath.
+
+16
+00:00:47.414 --> 00:00:51.468
+Each outline is a real location the researcher can
+inspect next.

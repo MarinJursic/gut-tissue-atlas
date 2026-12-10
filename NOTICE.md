@@ -9,3 +9,7 @@
 | Walkthrough voiceovers | Original script synthesized with the af_heart voice from the Apache-2.0-licensed Kokoro v1.0 model. [Model card](https://huggingface.co/hexgrad/Kokoro-82M) |
 | DM Sans | SIL Open Font License 1.1. The portable HTML embeds the notice distributed with the font. |
 | Original application and analysis code | Copyright 2026 Marin Jursic. All rights reserved. |
+
+The fullscreen relief and its cover images adapt Han et al.’s Supplementary Dataset 2 (CC BY 4.0). Processing bins aligned centroids, shades local density gradients and separates section planes for inspection. Copper identifies the selected section.
+
+The B006 field lens, screenshot and 53-second walkthrough use Hickey et al.’s CC0 measurements and labels. The film shows real atlas controls and four exported annotations opened on the matching scout in QuPath 0.7.1. The narration uses Kokoro-82M with the af_heart voice. The MP4 includes an English subtitle track. [Source measurements](https://doi.org/10.5061/dryad.pk0p2ngrf) · [Kokoro model](https://huggingface.co/hexgrad/Kokoro-82M)
