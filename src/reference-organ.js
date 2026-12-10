@@ -2,7 +2,7 @@ import packed from "../public/data/reference-intestine.bin";
 
 // Orthographic projection and diffuse lighting of the HRA surface. The same
 // renderer works offline and on devices with hardware acceleration disabled.
-export function referenceOrgan(canvas) {
+export function referenceOrgan(canvas, openSlice) {
   const view = new DataView(
     packed.buffer,
     packed.byteOffset,
@@ -143,24 +143,54 @@ export function referenceOrgan(canvas) {
   function draw() {
     if (!frame) frame = requestAnimationFrame(render);
   }
+  function isBend(e) {
+    if (!image || travel !== 0) return false;
+    const r = canvas.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - r.left) * image.width) / r.width);
+    const y = Math.floor(((e.clientY - r.top) * image.height) / r.height);
+    if (x < 0 || x >= image.width || y < 0 || y >= image.height) return false;
+    const pixel = (y * image.width + x) * 4;
+    // Both lighting ramps keep the copper surface at least 60 red levels above green.
+    return (
+      image.data[pixel + 3] !== 0 &&
+      image.data[pixel] - image.data[pixel + 1] > 45
+    );
+  }
   canvas.onpointerdown = (e) => {
-    if (e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (e.button !== 0 || drag || travel !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, distance: 0 };
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    yaw += (e.clientX - drag.x) * 0.008;
-    pitch = Math.max(-0.8, Math.min(0.8, pitch + (e.clientY - drag.y) * 0.006));
+    if (!drag) {
+      canvas.toggleAttribute("data-bend", isBend(e));
+      return;
+    }
+    if (drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    drag.distance += Math.hypot(dx, dy);
+    yaw += dx * 0.008;
+    pitch = Math.max(-0.8, Math.min(0.8, pitch + dy * 0.006));
     drag.x = e.clientX;
     drag.y = e.clientY;
     draw();
   };
-  canvas.onpointerup = canvas.onpointercancel = () => {
+  function endDrag(e) {
+    if (drag?.id !== e.pointerId) return;
+    const selected = e.type === "pointerup" && drag.distance < 5 && isBend(e);
     drag = null;
+    if (selected) openSlice();
     draw();
-  };
+  }
+  canvas.onpointerup = canvas.onpointercancel = endDrag;
+  canvas.onpointerleave = () => canvas.removeAttribute("data-bend");
   canvas.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openSlice();
+      return;
+    }
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key))
       return;
     e.preventDefault();

@@ -130,23 +130,31 @@ export function guideField(canvas, raw, onCell, openField, changeField) {
       c.restore();
     }
     outline(focusX, focusY, "#5a3323", 2);
-    if (close < 0.55) {
+    function marker(x, y, letter, selected) {
       c.save();
-      c.translate(focusX, focusY - side / 2);
+      c.translate(x, y - side / 2);
       c.rotate(-roll);
       c.scale(1 / scale, 1 / scale);
-      const name =
-        progress > 2.5
-          ? "Fourth field " + (swap > 0.5 ? "B" : "A")
-          : "Zoom here";
-      c.font = "12px system-ui, sans-serif";
-      c.textAlign = "center";
-      const tw = c.measureText(name).width + 14;
-      c.fillStyle = "#f8f6eeee";
-      c.fillRect(-tw / 2, -24, tw, 19);
-      c.fillStyle = "#4a392e";
-      c.fillText(name, 0, -10);
+      dot(c, 0, -14, 9, selected ? "#553e2d" : "#f8f6ee");
+      c.strokeStyle = "#553e2d";
+      c.lineWidth = 0.8;
+      c.stroke();
+      c.fillStyle = selected ? "#fffaf0" : "#553e2d";
+      if (letter) {
+        c.font = "600 11px system-ui, sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(letter, 0, -13.6);
+      } else {
+        c.fillRect(-4, -14.6, 8, 1.2);
+        c.fillRect(-0.6, -18, 1.2, 8);
+      }
       c.restore();
+    }
+    if (progress < 1.65 && close < 0.55) marker(...a, "", true);
+    if (out > 0.86) {
+      marker(...a, "A", swap < 0.5);
+      marker(...b, "B", swap >= 0.5);
     }
     if (close > 0.83) {
       c.globalAlpha = ease(clamp((close - 0.83) / 0.17));
@@ -189,7 +197,7 @@ export function guideField(canvas, raw, onCell, openField, changeField) {
         const [u, v] = center(id);
         return Math.max(Math.abs(x - u), Math.abs(y - v));
       }
-      if (distanceTo(f) <= Math.max(side / 2, 24 / scale)) {
+      if (distanceTo(f) <= side / 2 + 24 / scale) {
         if (last[0] === 1) openField();
         else changeField(f);
       }

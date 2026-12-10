@@ -1,6 +1,6 @@
 # Gut Tissue Atlas
 
-Start just beyond the stomach. Turn the small intestine, step inside a measured tissue slice, and pick a cell to see its eight closest neighbors. Then move one microscope field to see how much the choice of place changes the cells you count.
+Turn the small intestine and select the copper bend. Zoom into the marked square, then pick a cell to see its eight closest neighbors. Switch one microscope field to see how the cells you count change.
 
 [![The copper duodenum on the rotatable small intestine reference model](outputs/guide-cover.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/gut-to-cells.mp4)
 
@@ -10,7 +10,7 @@ Start just beyond the stomach. Turn the small intestine, step inside a measured 
 
 The field planner extends the B006 walkthrough to eight donors. Give it cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports the coordinates for QuPath.
 
-1. Open **atlas.html**. Choose **Four fields**, then **Open the field planner**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
+1. Open **atlas.html**. Select the last dot in the bottom dock, then the right arrow to open the field planner. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
 2. Choose **Export fields**. In QuPath, open the matching full-resolution image and import the GeoJSON annotations. The example includes both the image and the plan. [QuPath instructions](docs/qupath-example.md)
 3. To plan your own section, choose **Compare plans & import**. Supply one row per cell with local image coordinates `x` and `y` in pixels and tissue-normalized `Cytokeratin`, `CD45` and `Vimentin` intensities. The offline viewer processes the file locally. [Command-line workflow and sample input](docs/reproduce.md#plan-fields-for-another-section)
 
@@ -25,7 +25,7 @@ Overview scan (3 proteins per cell)
                  Export squares to QuPath
 ```
 
-**Try one change.** In the opening walkthrough choose **Four fields**. For a magnified view, choose **Explore 3D tissue** and open **Inspect the fourth field** in the studies menu. The lens shows a real B006 field. Switch from A to B and count the cells. Three fields stay fixed. In the four fields together, the share of enterocytes changes from 212 of 770 (27.5%) to 318 of 768 (41.4%). Their share in the whole section is 29.5%. The paired example was chosen to illustrate sampling in one donor.
+**Try one change.** Select the last dot in the opening walkthrough’s dock and switch A to B. For a magnified view, open the layer icon at the top and choose **Inspect the fourth field** in the studies menu. Three fields stay fixed. In the four fields together, the share of enterocytes changes from 212 of 770 (27.5%) to 318 of 768 (41.4%). Their share in the whole section is 29.5%. The paired example illustrates sampling in one donor.
 
 [![A lens magnifies the field selected on the measured B006 section](outputs/fourth-field.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4)
 

@@ -46,11 +46,21 @@ async function open(w, h, mobile = false) {
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.goto(src);
   await page.locator("#guideOrgan[data-rendered]").waitFor();
-  await expect(page.locator("#guideTitle")).toHaveText(
-    "Just past the stomach.",
-  );
   const guideNext = page.locator("#guideNext"),
     sampleMap = page.locator("#guideMap");
+  await expect(guideNext).toHaveAccessibleName("Look at a tissue slice");
+  assert.equal(
+    await page.locator("#guide").evaluate((guide) =>
+      [...guide.children]
+        .filter(
+          (child) =>
+            !child.hidden && !child.classList.contains("visually-hidden"),
+        )
+        .map((child) => child.innerText.trim())
+        .join(""),
+    ),
+    "",
+  );
   if (capture && [1440, 390].includes(w))
     await page.screenshot({
       path: output + (mobile ? "/guide-mobile.jpg" : "/guide-cover.jpg"),
@@ -58,13 +68,31 @@ async function open(w, h, mobile = false) {
       scale: "css",
     });
   if (w === 1440 || mobile) {
-    await guideNext.click();
+    const bend = await page.locator("#guideOrgan").evaluate((canvas) => {
+      const { width, height } = canvas;
+      const { x, y, width: w, height: h } = canvas.getBoundingClientRect();
+      const pixels = canvas
+        .getContext("2d")
+        .getImageData(0, 0, width, height).data;
+      for (let py = Math.floor(height * 0.18); py < height / 2; py++)
+        for (let px = Math.floor(width * 0.2); px < width * 0.8; px++) {
+          const i = (py * width + px) * 4;
+          if (pixels[i + 3] && pixels[i] - pixels[i + 1] > 45)
+            return {
+              x: x + ((px + 0.5) * w) / width,
+              y: y + ((py + 0.5) * h) / height,
+            };
+        }
+    });
+    assert.ok(bend);
+    if (mobile) await page.touchscreen.tap(bend.x, bend.y);
+    else await page.locator("#guideOrgan").press("Enter");
     await expect(page.locator("#guide")).toHaveAttribute(
       "data-chapter",
       "section",
     );
-    await guideNext.press("Enter");
-    await expect(page.locator("#guideKey")).toHaveText(
+    await sampleMap.press("Enter");
+    await expect(page.locator("#guideStatus")).toContainText(
       "5 of 8 neighbors are nutrient-absorbing cells.",
     );
     const source = JSON.parse(
@@ -93,18 +121,21 @@ async function open(w, h, mobile = false) {
         (n, i) => n + ((flags[i >> 3] >> (i % 8)) & 1),
         0,
       );
-      await expect(page.locator("#guideKey")).toContainText(
+      await expect(page.locator("#guideStatus")).toContainText(
         number + " of 8 neighbors",
       );
       return row;
     }
     const first = await checkNeighbors();
-    if (capture && w === 1440)
+    if (capture && w === 1440) {
+      await sampleMap.blur();
+      await page.mouse.move(0, 0);
       await page.screenshot({
         path: output + "/guide-neighbors.jpg",
         quality: 90,
         scale: "css",
       });
+    }
     if (mobile) {
       const neighbors = (await sampleMap.getAttribute("data-neighbors"))
         .split(",")
@@ -128,9 +159,12 @@ async function open(w, h, mobile = false) {
     await expect(page.locator("#guideShare")).toHaveText("27.5%");
     await page.locator("#sampleB").click();
     await expect(page.locator("#guideShare")).toHaveText("41.4%");
-    await expect(page.locator("#guideKey")).toContainText("318 of 768");
+    await expect(page.locator("#guideStatus")).toContainText("318 of 768");
     await expect(page.locator("#guideWhole")).toContainText("29.5%");
-    await expect(page.locator("#guideBody")).toContainText("field A");
+    await expect(page.locator("#sampleB")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await page.goBack();
     await expect(page.locator("#guide")).toHaveAttribute(
       "data-chapter",
@@ -327,8 +361,13 @@ async function checkGuideMotion() {
     await page.clock.pauseAt(new Date("2026-01-01T10:00:01Z"));
     const opacity = () => organ.evaluate((el) => Number(el.style.opacity));
     const go = async (chapter) => {
-      await page.evaluate((id) => { location.hash = id; }, chapter);
-      await expect(page.locator("#guide")).toHaveAttribute("data-chapter", chapter);
+      await page.evaluate((id) => {
+        location.hash = id;
+      }, chapter);
+      await expect(page.locator("#guide")).toHaveAttribute(
+        "data-chapter",
+        chapter,
+      );
     };
     await go("section");
     await page.clock.runFor(385);
@@ -339,7 +378,8 @@ async function checkGuideMotion() {
     await go("section");
     await page.clock.runFor(1250);
     assert.equal(await opacity(), 0);
-    const pixels = () => page.locator("#guideMap").evaluate((el) => el.toDataURL());
+    const pixels = () =>
+      page.locator("#guideMap").evaluate((el) => el.toDataURL());
     const overview = await pixels();
     await go("neighbors");
     await page.clock.runFor(460);

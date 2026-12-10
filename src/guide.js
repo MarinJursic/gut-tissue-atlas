@@ -5,32 +5,18 @@ import "./guide.css";
 const chapters = [
   [
     "organ",
-    "Just past the stomach.",
-    "Food enters the small intestine through the copper bend. It’s called the duodenum.",
+    "Reference organ",
     "Look at a tissue slice",
-    "Reference anatomy · Drag to turn",
+    "The copper bend is the part of the small intestine just after the stomach.",
   ],
   [
     "section",
-    "One slice of gut.",
-    "This microscope map comes from another person’s duodenum. Each dot is a cell. Copper marks enterocytes, cells that help absorb nutrients.",
+    "Measured tissue slice",
     "Look closer",
-    "Measured slice · B006",
+    "The slice is from a different person. Each dot is a cell. Copper dots are enterocytes, cells that absorb nutrients.",
   ],
-  [
-    "neighbors",
-    "Who is next door?",
-    "Pick a dot. The lines join that cell to its eight closest neighbors. That little group is a cell neighborhood.",
-    "Compare two places",
-    "Copper · Nutrient-absorbing cells",
-  ],
-  [
-    "sample",
-    "Where you look matters.",
-    "A researcher can image four squares. Move the fourth and see how the share of nutrient-absorbing cells changes.",
-    "Open the field planner",
-    "Measured slice · B006",
-  ],
+  ["neighbors", "Cell neighbors", "Compare two places"],
+  ["sample", "Four microscope fields", "Open the field planner"],
 ];
 const $ = (id) => document.getElementById(id);
 const clamp = (t) => Math.max(0, Math.min(1, t));
@@ -39,14 +25,16 @@ export function guidedAtlas(source) {
   const organ = $("guideOrgan"),
     map = $("guideMap"),
     next = $("guideNext"),
+    back = $("guideBack"),
     status = $("guideStatus");
-  const drawOrgan = referenceOrgan(organ);
+  const drawOrgan = referenceOrgan(organ, () => {
+    location.hash = "section";
+  });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let page = -1,
     position = 0,
     swap = 0,
     choice = "A",
-    compared = false,
     frame = 0,
     active = false,
     neighborCount = 0;
@@ -64,10 +52,10 @@ export function guidedAtlas(source) {
   );
   const whole = ((100 * source.refCount) / source.total).toFixed(1);
   function announceNeighbors() {
-    const message =
-      neighborCount + " of 8 neighbors are nutrient-absorbing cells.";
-    $("guideKey").textContent = message;
-    status.textContent = message;
+    status.textContent =
+      "The lines mark the eight closest cells. " +
+      neighborCount +
+      " of 8 neighbors are nutrient-absorbing cells.";
   }
   function draw() {
     const t = ease(clamp(position)),
@@ -113,37 +101,28 @@ export function guidedAtlas(source) {
     else tick(start);
   }
   function selectField(f, move = true) {
-    if (move && f !== choice) compared = true;
     choice = f;
     const p = field.plans[f],
       share = ((100 * p.e) / p.n).toFixed(1) + "%";
     $("guideShare").textContent = share;
-    $("guideWhole").textContent = whole + "% in the whole slice";
+    $("guideWhole").textContent = whole + "%";
     $("sampleA").setAttribute("aria-pressed", String(f === "A"));
     $("sampleB").setAttribute("aria-pressed", String(f === "B"));
     $("guideMeasure").style.setProperty("--share", share);
     $("guideMeasure").style.setProperty("--whole", whole + "%");
-    if (page === 3) {
-      if (compared) {
-        const closest =
-          Math.abs(
-            field.plans.A.e / field.plans.A.n - source.refCount / source.total,
-          ) <=
-          Math.abs(
-            field.plans.B.e / field.plans.B.n - source.refCount / source.total,
-          )
-            ? "A"
-            : "B";
-        $("guideBody").textContent =
-          "Moving one square changes which cells you count. Here, field " +
-          closest +
-          " gives a mix closer to the whole slice.";
-      }
-      const text = p.e + " of " + p.n + " selected cells are enterocytes.";
-      $("guideKey").textContent = text;
+    if (page === 3)
       status.textContent =
-        "Field " + f + ". " + text + " Whole slice: " + whole + " percent.";
-    }
+        "Field " +
+        f +
+        ". " +
+        p.e +
+        " of " +
+        p.n +
+        " cells in four fields absorb nutrients. " +
+        share +
+        " in four fields and " +
+        whole +
+        "% in the whole slice.";
     if (move) animate();
   }
   $("sampleA").onclick = () => selectField("A");
@@ -166,13 +145,18 @@ export function guidedAtlas(source) {
         ),
         previous = page;
       page = index;
-      const [id, title, body, action, key] = chapters[index];
+      const [id, , action, description] = chapters[index];
+      const [backId, backName] = chapters[index - 1] || chapters[0];
+      const focused = document.activeElement;
       $("guide").dataset.chapter = id;
-      $("guideTitle").textContent = title;
-      $("guideBody").textContent = body;
-      next.firstChild.nodeValue = action + " ";
+      next.setAttribute("aria-label", action);
+      next.title = action;
       next.href = "#" + (chapters[index + 1]?.[0] || "plan");
-      $("guideKey").textContent = key;
+      back.setAttribute("aria-label", "Back to " + backName.toLowerCase());
+      back.setAttribute("aria-disabled", String(index === 0));
+      back.title = index === 0 ? "" : "Back to " + backName.toLowerCase();
+      back.href = "#" + backId;
+      back.tabIndex = index === 0 ? -1 : 0;
       $("guideCompare").hidden = index !== 3;
       path.forEach((a, i) =>
         i === index
@@ -195,9 +179,13 @@ export function guidedAtlas(source) {
       if (previous < 0) position = index;
       if (index === 2) announceNeighbors();
       if (index === 3) selectField(choice, false);
-      if (previous >= 0 && index !== previous)
-        $("guideTitle").focus({ preventScroll: true });
-      if (index !== 2 && index !== 3) status.textContent = title + " " + body;
+      if (description) status.textContent = description;
+      if (
+        (focused === organ && index !== 0) ||
+        (focused === map && map.tabIndex === -1) ||
+        (focused === back && index === 0)
+      )
+        next.focus({ preventScroll: true });
       animate();
     },
     suspend() {

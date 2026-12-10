@@ -24,24 +24,33 @@
     </header>
     <main id="main" tabindex="-1">
       <section id="guide" aria-labelledby="guideTitle">
-        <div class="guide-head"><a href="#organ" class="guide-brand">Gut Tissue Atlas</a><div><a href="#tissue">Explore 3D tissue <span aria-hidden="true">↗</span></a><button type="button" class="guide-info" aria-label="About this walkthrough" title="About this walkthrough" data-dialog="guideMethod">i</button></div></div>
+        <h1 class="visually-hidden" id="guideTitle">Gut Tissue Atlas</h1>
         <div class="guide-art" id="guideArt">
-          <canvas id="guideOrgan" role="img" tabindex="0" aria-label="3D reference model of the small intestine. The copper bend is the duodenum. Drag or use the arrow keys to rotate."></canvas>
+          <canvas id="guideOrgan" role="img" tabindex="0" aria-label="3D reference model of the small intestine. The copper bend is the duodenum, just after the stomach. Drag or use the arrow keys to rotate. Tap the bend or press Enter to open a measured slice."></canvas>
           <canvas id="guideMap" role="img" aria-label="Measured cell locations from a section of duodenum" aria-hidden="true" tabindex="-1"></canvas>
         </div>
-        <div class="guide-copy">
-          <h1 id="guideTitle" tabindex="-1">Just past the stomach.</h1>
-          <p id="guideBody">Food enters the small intestine through the copper bend. It's called the duodenum.</p>
-          <div id="guideCompare" hidden>
-            <div class="sample-choice" role="group" aria-label="Choose the fourth microscope field"><button id="sampleA" aria-pressed="true">Field A</button><button id="sampleB" aria-pressed="false">Field B</button></div>
-            <div class="guide-measure" id="guideMeasure" aria-hidden="true"><i></i></div>
-            <p class="sample-result"><strong id="guideShare"></strong> in four fields <span id="guideWhole"></span></p>
-          </div>
-          <a id="guideNext" class="guide-action" href="#section">Look at a tissue slice <span aria-hidden="true">→</span></a>
+        <div class="guide-tools">
+          <a href="#tissue" class="guide-icon" aria-label="Explore 3D tissue" title="Explore 3D tissue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></a>
+          <button type="button" class="guide-icon" aria-label="About this walkthrough" title="About this walkthrough" data-dialog="guideMethod"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11.5v4m0-7h.01"/></svg></button>
         </div>
-        <div class="guide-bottom">
-          <nav aria-label="Walkthrough scale" class="guide-path"><a href="#organ" aria-current="step">Organ</a><a href="#section">Slice</a><a href="#neighbors">Neighbors</a><a href="#sample">Four fields</a></nav>
-          <span id="guideKey">Reference anatomy · Drag to turn</span>
+        <div id="guideCompare" hidden>
+          <div class="sample-choice" role="group" aria-label="Choose the fourth microscope field">
+            <button id="sampleA" aria-label="Select field A" aria-pressed="true">A</button><button id="sampleB" aria-label="Select field B" aria-pressed="false">B</button>
+          </div>
+          <div class="sample-readout" role="group" aria-label="Share of cells that absorb nutrients">
+            <div class="guide-measure" id="guideMeasure" aria-hidden="true"><i></i></div>
+            <div class="sample-values"><span><strong id="guideShare"></strong> Four fields</span><span><strong id="guideWhole"></strong> Whole slice</span></div>
+          </div>
+        </div>
+        <div class="guide-transport">
+          <a id="guideBack" class="guide-icon" href="#organ" aria-label="Previous view" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6 6m-6-6 6-6"/></svg></a>
+          <nav aria-label="Walkthrough scale" class="guide-path">
+            <a href="#organ" aria-label="Reference organ" title="Reference organ" aria-current="step"></a>
+            <a href="#section" aria-label="Measured tissue slice" title="Measured tissue slice"></a>
+            <a href="#neighbors" aria-label="Cell neighbors" title="Cell neighbors"></a>
+            <a href="#sample" aria-label="Four microscope fields" title="Four microscope fields"></a>
+          </nav>
+          <a id="guideNext" class="guide-icon" href="#section" aria-label="Look at a tissue slice" title="Look at a tissue slice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></a>
         </div>
         <span class="visually-hidden" role="status" id="guideStatus"></span>
       </section>
@@ -262,7 +271,8 @@
     <dialog id="guideMethod" aria-labelledby="guideMethodTitle"><div class="dialog-top"><h2 id="guideMethodTitle">What you’re seeing</h2><button class="close" aria-label="Close walkthrough notes">×</button></div>
       <p>The organ is a reference model by Kristen Browne and Heidi Schlehlein for the Human Reference Atlas, based on the National Library of Medicine’s Visible Human Male. Copper identifies the duodenum. The microscope section comes from a different person. Its precise position within the reference organ is unknown.</p>
       <p>The slice shows 56,310 measured cell centers from Hickey et al.’s healthy duodenum section B006. Copper dots are cells the authors labeled enterocytes. These cells help absorb nutrients. The other dots are all other published cell types. Dot sizes are illustrative.</p>
-      <p>The eight neighbors are the nearest other centers by straight-line distance across the section. A line shows closeness. The experiment measures cell composition in four equal-area fields. A is the planner’s choice. B is an alternative with almost the same number of cells. Three fields are shared. This comparison illustrates sampling in one donor.</p>
+      <p>Turn the organ and select the copper bend. Zoom into the marked square, then pick a dot to see its eight closest cells. In the last view, switch A and B to move the fourth square and compare the share of enterocytes with the whole slice.</p>
+      <p>A is the planner’s choice. B is an alternative with almost the same number of cells. Three fields stay in place. The comparison illustrates sampling in one donor.</p>
       <p><a href="https://doi.org/10.48539/HBM789.XTDK.794">Reference organ (CC BY 4.0)</a> · <a href="https://doi.org/10.5061/dryad.pk0p2ngrf">Cell measurements (CC0)</a> · <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">Digestive anatomy</a></p>
     </dialog>
     <dialog id="studies" aria-labelledby="studiesTitle">
