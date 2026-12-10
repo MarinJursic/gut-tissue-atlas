@@ -49,7 +49,7 @@ export function sectionRelief(redraw, onError) {
     return sheet;
   }
 
-  return function paint(ctx, project, layer, tilt, dpr, flat) {
+  return function paint(ctx, project, layer, tilt, dpr, flat, stackOpacity) {
     if (!ready) return false;
     const front = Math.cos(tilt) >= 0;
     ctx.save();
@@ -66,6 +66,7 @@ export function sectionRelief(redraw, onError) {
         dpr * o[0],
         dpr * o[1],
       );
+      ctx.globalAlpha = section === layer ? 1 : stackOpacity;
       ctx.drawImage(tile(section, section === layer), 0, 0);
     }
     ctx.restore();

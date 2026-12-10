@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "Please cite this software and the two underlying datasets."
+message: "Please cite this software and the underlying data and reference anatomy."
 title: Gut Tissue Atlas
 type: software
 authors:
   - family-names: Jursic
     given-names: Marin
-version: 1.4.0
+version: 1.5.0
 date-released: 2026-12-10
 repository-code: "https://github.com/MarinJursic/gut-tissue-atlas"
 keywords:
@@ -26,3 +26,11 @@ references:
       - family-names: Han
         given-names: Rongduo
     doi: "10.1038/s41592-026-03310-8"
+  - type: data
+    title: "Human Reference Atlas reference organ: Small Intestine, Male v1.2"
+    authors:
+      - family-names: Browne
+        given-names: Kristen
+      - family-names: Schlehlein
+        given-names: Heidi
+    doi: "10.48539/HBM789.XTDK.794"

@@ -59,9 +59,9 @@ jobs:
           npm run build
           mkdir -p "$RUNNER_TEMP/atlas-release"
           zip -qj "$RUNNER_TEMP/atlas-release/qupath-example.zip" outputs/B006-scout.png outputs/example-field-plan.geojson outputs/example-field-plan.csv docs/qupath-example.md
-          cp outputs/one-field-apart.mp4 outputs/one-field-apart.vtt outputs/field-planner.mp4 outputs/field-benchmark.png public/data/field-study.json outputs/showcase.mp4 outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
+          cp outputs/gut-to-cells.mp4 outputs/one-field-apart.mp4 outputs/one-field-apart.vtt outputs/field-planner.mp4 outputs/field-benchmark.png public/data/field-study.json outputs/showcase.mp4 outputs/atlas.html outputs/marker-benchmark.png public/data/marker-study.json "$RUNNER_TEMP/atlas-release/"
           cd "$RUNNER_TEMP/atlas-release"
-          sha256sum qupath-example.zip one-field-apart.mp4 one-field-apart.vtt field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
+          sha256sum qupath-example.zip gut-to-cells.mp4 one-field-apart.mp4 one-field-apart.vtt field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json > SHA256SUMS
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Gut Tissue Atlas $tag" --notes-file "$GITHUB_WORKSPACE/$notes" \
-            qupath-example.zip one-field-apart.mp4 one-field-apart.vtt field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json SHA256SUMS
+            qupath-example.zip gut-to-cells.mp4 one-field-apart.mp4 one-field-apart.vtt field-planner.mp4 field-benchmark.png field-study.json showcase.mp4 atlas.html marker-benchmark.png marker-study.json SHA256SUMS

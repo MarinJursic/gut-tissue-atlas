@@ -26,6 +26,7 @@ python analysis/marker_benchmark.py
 python analysis/marker_figure.py
 python analysis/rebuild.py
 python analysis/section_texture.py
+python analysis/reference_organ.py
 python analysis/field_lens.py
 python analysis/packing_ablation.py
 python analysis/verify.py
@@ -35,7 +36,10 @@ npm test && npm run build
 
 The compact-data verifier refits the marker models, changes held-out targets to check for leakage, and verifies the linear algebra. The browser suite compares selected values to the scored rows and checks displayed neighbor IDs against the measured support coordinates. [Data revisions and formats](data.md)
 
-## Record the film
+## Record the films
+
+For the 23-second organ-to-cell walkthrough, run `node scripts/record-guide.mjs` after building the viewer. It records the actual motion, a changed cell selection and the B006 field swap at 25 frames per second. It needs FFmpeg with H.264 support.
+
 
 With the viewer built and Chromium installed, run the command below. FFmpeg needs H.264, AAC, FLAC and animated WebP support. Set `FFMPEG` to the executable path if it is outside your shell path.
 

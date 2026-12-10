@@ -1,4 +1,6 @@
 import "./style.css";
+import { guidedAtlas } from "./guide.js";
+import fieldSource from "../public/data/field-lens.json";
 import lensPage from "atlas:field-lens";
 import { fieldPlanner } from "./field-planner.js";
 import study from "../public/data/study.json";
@@ -42,7 +44,8 @@ function initialize() {
     tilt: 1.39,
     zoom: 1,
   };
-  let view = "specimen";
+  let view = "guide";
+  let guide;
   const marks = Array.from({ length: study.sections.length }, () => {
     const mark = document.createElement("i");
     document.querySelector(".section-marks").append(mark);
@@ -111,9 +114,16 @@ function initialize() {
   function show(name) {
     view = name;
     document.body.dataset.view = name;
+    $("guide").hidden = name !== "guide";
+    if (name === "guide") {
+      guide ??= guidedAtlas(fieldSource);
+      guide.show(location.hash.slice(1));
+    } else guide?.suspend();
     $("fieldLens").hidden = name !== "lens";
     if (name === "lens" && !$("lensFrame").hasAttribute("srcdoc")) {
-      $("lensFrame").srcdoc = lensPage;
+      $("lensFrame").srcdoc = lensPage.replace("/* INLINE_DATA */", () =>
+        JSON.stringify(fieldSource),
+      );
     }
     if ($("studies").open) $("studies").close();
     $("fieldPlan").hidden = name !== "plan";
@@ -137,9 +147,8 @@ function initialize() {
     ["slice", "slice"],
   ]) {
     $(id).onclick = () => {
-      s.mode = mode;
+      scene.setMode(mode);
       s.selected = null;
-      scene.reset();
       update();
     };
   }
@@ -176,7 +185,7 @@ function initialize() {
     $("main").focus();
   };
   function route() {
-    show(routes[location.hash.slice(1)] || "specimen");
+    show(routes[location.hash.slice(1)] || "guide");
   }
   for (const [id, hash] of [
     ["navPlan", "plan"],

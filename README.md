@@ -1,16 +1,16 @@
 # Gut Tissue Atlas
 
-Rotate 16 measured sections of human duodenum. Drag the specimen to see how the layers line up. Scrub to a section, then switch to a flat view to inspect it. Copper marks the exposed layer.
+Start just beyond the stomach. Turn the small intestine, step inside a measured tissue slice, and pick a cell to see its eight closest neighbors. Then move one microscope field to see how much the choice of place changes the cells you count.
 
-[![Sixteen measured duodenum sections on a fullscreen stage, with the exposed section lifted in copper](outputs/specimen-cover.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)
+[![The copper duodenum on the rotatable small intestine reference model](outputs/guide-cover.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/gut-to-cells.mp4)
 
-**[Download the offline atlas](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 53-second field walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4) · [Try the QuPath example](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/qupath-example.zip)
+**[Download the offline atlas](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/atlas.html)** · [Watch the 23-second introduction](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/gut-to-cells.mp4) · [Watch the 53-second field walkthrough](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4) · [Try the QuPath example](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/qupath-example.zip)
 
 ## Where should you image next?
 
-The field planner uses a separate dataset. Give it cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports the coordinates for QuPath.
+The field planner extends the B006 walkthrough to eight donors. Give it cell coordinates and three protein measurements from an overview scan. It picks square fields whose combined cells resemble the section and exports the coordinates for QuPath.
 
-1. Open **atlas.html**. Use the studies icon in the upper left and choose **Plan microscope fields**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
+1. Open **atlas.html**. Choose **Four fields**, then **Open the field planner**. Choose a section and an imaging budget of 1, 2, 4 or 8 fields. Click an outlined field to inspect its coordinates.
 2. Choose **Export fields**. In QuPath, open the matching full-resolution image and import the GeoJSON annotations. The example includes both the image and the plan. [QuPath instructions](docs/qupath-example.md)
 3. To plan your own section, choose **Compare plans & import**. Supply one row per cell with local image coordinates `x` and `y` in pixels and tissue-normalized `Cytokeratin`, `CD45` and `Vimentin` intensities. The offline viewer processes the file locally. [Command-line workflow and sample input](docs/reproduce.md#plan-fields-for-another-section)
 
@@ -25,7 +25,7 @@ Overview scan (3 proteins per cell)
                  Export squares to QuPath
 ```
 
-**Try one change.** In the studies menu, open **Inspect the fourth field**. The lens shows a real B006 field. Switch from A to B and count the cells. Three fields stay fixed. In the four fields together, the share of enterocytes changes from 212 of 770 (27.5%) to 318 of 768 (41.4%). Their share in the whole section is 29.5%. The paired example was chosen to illustrate sampling in one donor.
+**Try one change.** In the opening walkthrough choose **Four fields**. For a magnified view, choose **Explore 3D tissue** and open **Inspect the fourth field** in the studies menu. The lens shows a real B006 field. Switch from A to B and count the cells. Three fields stay fixed. In the four fields together, the share of enterocytes changes from 212 of 770 (27.5%) to 318 of 768 (41.4%). Their share in the whole section is 29.5%. The paired example was chosen to illustrate sampling in one donor.
 
 [![A lens magnifies the field selected on the measured B006 section](outputs/fourth-field.jpg)](https://github.com/MarinJursic/gut-tissue-atlas/releases/latest/download/one-field-apart.mp4)
 
@@ -58,6 +58,8 @@ If you can image only four places in a tissue section, where should you look? Th
 - **3D tissue and packing.** Rotate 16 aligned sections from a separate Space-map donor. For four held-out sections, adding surrounding counts reduced packing error from 11.52 to 11.12 profiles/bin. Repeating the last section scored 11.91. [Geometry and limits](docs/geometry.md)
 
 ## Sources and setup
+
+The reference intestine is adapted from Browne and Schlehlein’s Human Reference Atlas model (CC BY 4.0). [Reference anatomy](https://doi.org/10.48539/HBM789.XTDK.794) · [Design research and first-use test](docs/learning-design.md)
 
 The field planner and MUC2 study use Hickey et al.’s public CODEX measurements and author annotations (CC0). The 3D geometry is adapted from Han et al.’s Space-map release (CC BY 4.0). The S2-omics benchmark here uses scout proteins in place of its original H&E image features. [Hickey paper](https://doi.org/10.1038/s41586-023-05915-x) · [Dryad data](https://doi.org/10.5061/dryad.pk0p2ngrf) · [Space-map paper](https://doi.org/10.1038/s41592-026-03310-8) · [S2-omics paper](https://doi.org/10.1038/s41556-025-01811-w) · [Licenses](NOTICE.md)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 · 2026-12-10
+
+Added a guided trip from a rotatable Human Reference Atlas intestine to a measured tissue section, a cell and its eight neighbors. Visitors can swap one of four microscope fields, compare the measured cell mix and open the field planner. The serial-section viewer now eases its exposed 3D layer into the flat view. Added an offline walkthrough film.
+
 ## 1.4.0 · 2026-12-10
 
 The atlas opens on the 16-section duodenum specimen. Rotate the measured density relief, scrub through its sections or switch to a flat section. A studies menu opens the field planner, MUC2 comparison and packing study.

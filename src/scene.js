@@ -32,6 +32,20 @@ export function pointScene(canvas, overlay, data, state, select) {
   let image, zBuffer;
   let opening = null;
   let opened = false;
+  let sliceBlend = 0,
+    modeChange = null;
+  function setMode(mode) {
+    settle();
+    const target = mode === "slice" ? 1 : 0;
+    state.mode = mode;
+    if (reduce.matches || state.encoding !== "relief") {
+      sliceBlend = target;
+      modeChange = null;
+    } else {
+      modeChange = { from: sliceBlend, target, time: performance.now() };
+    }
+    draw();
+  }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   function settle() {
     opened = true;
@@ -66,7 +80,20 @@ export function pointScene(canvas, overlay, data, state, select) {
       image = undefined;
       zBuffer = undefined;
     }
-    const flat = state.mode === "slice";
+    if (modeChange) {
+      const t = reduce.matches
+        ? 1
+        : Math.min(1, (performance.now() - modeChange.time) / 860);
+      sliceBlend =
+        modeChange.from +
+        (modeChange.target - modeChange.from) * t * t * (3 - 2 * t);
+      if (t === 1) {
+        sliceBlend = modeChange.target;
+        modeChange = null;
+      }
+    }
+    const flat = sliceBlend === 1;
+    const orbitWeight = 1 - sliceBlend;
     if (
       !opened &&
       !flat &&
@@ -83,8 +110,8 @@ export function pointScene(canvas, overlay, data, state, select) {
         ? 0
         : 1 - (1 - progress) ** 3;
     if (opening !== null && (progress >= 1 || reduce.matches)) settle();
-    const yaw = flat ? 0 : state.yaw - 0.14 * (1 - unfolded),
-      tilt = flat ? 0 : state.tilt;
+    const yaw = orbitWeight * (state.yaw - 0.14 * (1 - unfolded)),
+      tilt = orbitWeight * state.tilt;
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       ct = Math.cos(tilt),
@@ -101,11 +128,11 @@ export function pointScene(canvas, overlay, data, state, select) {
       return (section - 1) * gap + extra;
     };
     const middle = spacing(state.layer) / 2;
-    const zAt = (section) => (flat ? 0 : spacing(section) - middle);
+    const zAt = (section) => orbitWeight * (spacing(section) - middle);
     let scale = 1;
     const centerX = 10900,
       centerY = 11400;
-    const roll = flat ? 0 : width < height ? -1.14 : -0.4,
+    const roll = orbitWeight * (width < height ? -1.14 : -0.4),
       cr = Math.cos(roll),
       sr = Math.sin(roll);
     let cx = width * 0.5,
@@ -143,6 +170,28 @@ export function pointScene(canvas, overlay, data, state, select) {
       minY = Math.min(minY, y);
       maxY = Math.max(maxY, y);
     }
+    if (sliceBlend > 0 && !flat) {
+      // As lower planes disappear, frame the same exposed sheet continuously.
+      let left = Infinity,
+        top = Infinity,
+        right = -Infinity,
+        bottom = -Infinity;
+      for (let i = end - per; i < end; i += 13) {
+        const [x, y] = project(
+          profiles[3 * i] / 16,
+          profiles[3 * i + 1] / 16,
+          state.layer,
+        );
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+      minX += (left - minX) * sliceBlend;
+      minY += (top - minY) * sliceBlend;
+      maxX += (right - maxX) * sliceBlend;
+      maxY += (bottom - maxY) * sliceBlend;
+    }
     const fit =
       Math.min(
         (width * (width < height ? 0.92 : 0.82)) / Math.max(1, maxX - minX),
@@ -163,7 +212,7 @@ export function pointScene(canvas, overlay, data, state, select) {
     );
     ctx.clearRect(0, 0, w, h);
     const textured =
-      plated && relief(ctx, project, state.layer, tilt, dpr, flat);
+      plated && relief(ctx, project, state.layer, tilt, dpr, flat, orbitWeight);
     let pixels;
     if (!textured) {
       image ??= ctx.createImageData(w, h);
@@ -267,7 +316,8 @@ export function pointScene(canvas, overlay, data, state, select) {
       pen.lineTo(x + 30, y - 15);
       pen.stroke();
     }
-    if (opening !== null || (!opened && textured && !flat)) draw();
+    if (modeChange || opening !== null || (!opened && textured && !flat))
+      draw();
     canvas.dataset.rendered = String(
       (Number(canvas.dataset.rendered) || 0) + 1,
     );
@@ -416,5 +466,5 @@ export function pointScene(canvas, overlay, data, state, select) {
     if (e.key === "-") zoom(1 / 1.2);
   });
   new ResizeObserver(draw).observe(canvas);
-  return { draw, reset, zoom, pickCenter };
+  return { draw, reset, zoom, pickCenter, setMode };
 }

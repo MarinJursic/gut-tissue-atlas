@@ -14,7 +14,7 @@
       /* ATLAS_CSS */
     </style>
   </head>
-  <body data-view="specimen">
+  <body data-view="guide">
     <a class="skip" href="#main">Skip to viewer</a>
     <header>
       <span class="brand">Gut Tissue Atlas</span
@@ -23,6 +23,28 @@
       </button>
     </header>
     <main id="main" tabindex="-1">
+      <section id="guide" aria-labelledby="guideTitle">
+        <div class="guide-head"><a href="#organ" class="guide-brand">Gut Tissue Atlas</a><div><a href="#tissue">Explore 3D tissue <span aria-hidden="true">↗</span></a><button type="button" class="guide-info" aria-label="About this walkthrough" title="About this walkthrough" data-dialog="guideMethod">i</button></div></div>
+        <div class="guide-art" id="guideArt">
+          <canvas id="guideOrgan" role="img" tabindex="0" aria-label="3D reference model of the small intestine. The copper bend is the duodenum. Drag or use the arrow keys to rotate."></canvas>
+          <canvas id="guideMap" role="img" aria-label="Measured cell locations from a section of duodenum" aria-hidden="true" tabindex="-1"></canvas>
+        </div>
+        <div class="guide-copy">
+          <h1 id="guideTitle" tabindex="-1">Just past the stomach.</h1>
+          <p id="guideBody">Food enters the small intestine through the copper bend. It's called the duodenum.</p>
+          <div id="guideCompare" hidden>
+            <div class="sample-choice" role="group" aria-label="Choose the fourth microscope field"><button id="sampleA" aria-pressed="true">Field A</button><button id="sampleB" aria-pressed="false">Field B</button></div>
+            <div class="guide-measure" id="guideMeasure" aria-hidden="true"><i></i></div>
+            <p class="sample-result"><strong id="guideShare"></strong> in four fields <span id="guideWhole"></span></p>
+          </div>
+          <a id="guideNext" class="guide-action" href="#section">Look at a tissue slice <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="guide-bottom">
+          <nav aria-label="Walkthrough scale" class="guide-path"><a href="#organ" aria-current="step">Organ</a><a href="#section">Slice</a><a href="#neighbors">Neighbors</a><a href="#sample">Four fields</a></nav>
+          <span id="guideKey">Reference anatomy · Drag to turn</span>
+        </div>
+        <span class="visually-hidden" role="status" id="guideStatus"></span>
+      </section>
       <section hidden id="fieldPlan" class="view" aria-labelledby="fieldTitle">
         <div class="intro">
           <h1 id="fieldTitle">Field plan</h1>
@@ -112,7 +134,7 @@
           ><button id="clearCell" aria-label="Clear selected cell">×</button>
         </div>
       </section>
-      <section id="specimen" class="view" aria-labelledby="specTitle">
+      <section hidden id="specimen" class="view" aria-labelledby="specTitle">
         <h1 class="visually-hidden" id="specTitle">Duodenum in sixteen sections</h1>
         <div class="scene" id="scene">
           <canvas id="cloud" tabindex="0" role="img" aria-label="Rotate the specimen"></canvas>
@@ -237,8 +259,15 @@
       </dl>
       <p id="mThreshold"></p>
     </dialog>
+    <dialog id="guideMethod" aria-labelledby="guideMethodTitle"><div class="dialog-top"><h2 id="guideMethodTitle">What you’re seeing</h2><button class="close" aria-label="Close walkthrough notes">×</button></div>
+      <p>The organ is a reference model by Kristen Browne and Heidi Schlehlein for the Human Reference Atlas, based on the National Library of Medicine’s Visible Human Male. Copper identifies the duodenum. The microscope section comes from a different person. Its precise position within the reference organ is unknown.</p>
+      <p>The slice shows 56,310 measured cell centers from Hickey et al.’s healthy duodenum section B006. Copper dots are cells the authors labeled enterocytes. These cells help absorb nutrients. The other dots are all other published cell types. Dot sizes are illustrative.</p>
+      <p>The eight neighbors are the nearest other centers by straight-line distance across the section. A line shows closeness. The experiment measures cell composition in four equal-area fields. A is the planner’s choice. B is an alternative with almost the same number of cells. Three fields are shared. This comparison illustrates sampling in one donor.</p>
+      <p><a href="https://doi.org/10.48539/HBM789.XTDK.794">Reference organ (CC BY 4.0)</a> · <a href="https://doi.org/10.5061/dryad.pk0p2ngrf">Cell measurements (CC0)</a> · <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">Digestive anatomy</a></p>
+    </dialog>
     <dialog id="studies" aria-labelledby="studiesTitle">
       <div class="dialog-top"><h2 id="studiesTitle">Atlas studies</h2><button class="close" aria-label="Close studies">×</button></div>
+      <a href="#organ">From the gut to its cells <span>↗</span></a>
       <a href="#plan">Plan microscope fields <span>↗</span></a>
       <a href="#lens">Inspect the fourth field <span>↗</span></a>
       <a href="#muc2">Compare MUC2 predictions <span>↗</span></a>

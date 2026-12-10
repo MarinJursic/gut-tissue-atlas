@@ -10,3 +10,5 @@
 - To prepare a release, update package and citation versions, changelog, and add a new `docs/releases/vX.Y.Z.md`. After a push to main, GitHub Actions verifies the compact refit and browser, then publishes that version's tag, offline HTML, film, results, figure and checksums. Existing releases are never replaced.
 
 - Use `python analysis/field_lens.py` to rebuild the paired B006 field example from the pinned Hickey source. Rebuild field selection with `python analysis/field_benchmark.py` and `python analysis/field_figure.py`. Use `python analysis/field_benchmark.py --verify` to replay the compact benchmark. Keep user-imported scout tables local and separate model inputs from evaluation labels. Rebuild the field walkthrough with `node scripts/record-fields.mjs`.
+
+- Rebuild the HRA surface with `python analysis/reference_organ.py` and record the introduction with `node scripts/record-guide.mjs`. Keep the HRA reference, B006 measured section and B014 serial specimen distinct. Preserve the region-to-cell camera path, the full-section neighbor search and the reduced-motion path.

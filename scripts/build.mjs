@@ -2,16 +2,21 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 const output = new URL("../outputs/", import.meta.url);
-const lensFiles = await Promise.all(
-  [
-    "src/field-lens/index.html",
-    "src/field-lens/view.js",
-    "public/data/field-lens.json",
-  ].map((path) => readFile(new URL("../" + path, import.meta.url), "utf8")),
+const [lensTemplate, lensScript] = await Promise.all([
+  readFile(new URL("../src/field-lens/index.html", import.meta.url), "utf8"),
+  build({
+    entryPoints: ["src/field-lens/view.js"],
+    bundle: true,
+    minify: true,
+    write: false,
+    format: "iife",
+    target: "es2022",
+  }),
+]);
+const lens = lensTemplate.replace(
+  "/* INLINE_JS */",
+  () => lensScript.outputFiles[0].text,
 );
-const lens = lensFiles[0]
-  .replace("/* INLINE_DATA */", () => lensFiles[2])
-  .replace("/* INLINE_JS */", () => lensFiles[1]);
 const worker = await build({
   entryPoints: ["src/field-import.worker.js"],
   bundle: true,

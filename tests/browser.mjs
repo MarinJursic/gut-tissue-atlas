@@ -45,6 +45,99 @@ async function open(w, h, mobile = false) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.goto(src);
+  await page.locator("#guideOrgan[data-rendered]").waitFor();
+  await expect(page.locator("#guideTitle")).toHaveText(
+    "Just past the stomach.",
+  );
+  const guideNext = page.locator("#guideNext"),
+    sampleMap = page.locator("#guideMap");
+  if (capture && [1440, 390].includes(w))
+    await page.screenshot({
+      path: output + (mobile ? "/guide-mobile.jpg" : "/guide-cover.jpg"),
+      quality: 90,
+      scale: "css",
+    });
+  if (w === 1440 || mobile) {
+    await guideNext.click();
+    await expect(page.locator("#guide")).toHaveAttribute(
+      "data-chapter",
+      "section",
+    );
+    await guideNext.press("Enter");
+    await expect(page.locator("#guideKey")).toHaveText(
+      "5 of 8 neighbors are nutrient-absorbing cells.",
+    );
+    const source = JSON.parse(
+      await readFile("public/data/field-lens.json", "utf8"),
+    );
+    const points = Buffer.from(source.xy, "base64"),
+      flags = Buffer.from(source.typeBits, "base64");
+    async function checkNeighbors() {
+      const row = Number(await sampleMap.getAttribute("data-cell"));
+      const x = points.readUInt16LE(4 * row),
+        y = points.readUInt16LE(4 * row + 2);
+      const ranked = Array.from({ length: source.total }, (_, i) => [
+        i,
+        (x - points.readUInt16LE(4 * i)) ** 2 +
+          (y - points.readUInt16LE(4 * i + 2)) ** 2,
+      ])
+        .filter(([i]) => i !== row)
+        .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+        .slice(0, 8)
+        .map(([i]) => i);
+      assert.equal(
+        await sampleMap.getAttribute("data-neighbors"),
+        ranked.join(","),
+      );
+      const number = ranked.reduce(
+        (n, i) => n + ((flags[i >> 3] >> (i % 8)) & 1),
+        0,
+      );
+      await expect(page.locator("#guideKey")).toContainText(
+        number + " of 8 neighbors",
+      );
+      return row;
+    }
+    const first = await checkNeighbors();
+    if (capture && w === 1440)
+      await page.screenshot({
+        path: output + "/guide-neighbors.jpg",
+        quality: 90,
+        scale: "css",
+      });
+    if (mobile) {
+      const neighbors = (await sampleMap.getAttribute("data-neighbors"))
+        .split(",")
+        .map(Number);
+      const k = neighbors[0],
+        rect = await sampleMap.boundingBox(),
+        scale = (Math.min(rect.width, rect.height) * 0.82) / 300;
+      await page.touchscreen.tap(
+        rect.x +
+          rect.width / 2 +
+          (points.readUInt16LE(4 * k) - points.readUInt16LE(4 * first)) * scale,
+        rect.y +
+          rect.height / 2 +
+          (points.readUInt16LE(4 * k + 2) -
+            points.readUInt16LE(4 * first + 2)) *
+            scale,
+      );
+    } else await sampleMap.press("ArrowRight");
+    assert.notEqual(await checkNeighbors(), first);
+    await guideNext.click();
+    await expect(page.locator("#guideShare")).toHaveText("27.5%");
+    await page.locator("#sampleB").click();
+    await expect(page.locator("#guideShare")).toHaveText("41.4%");
+    await expect(page.locator("#guideKey")).toContainText("318 of 768");
+    await expect(page.locator("#guideWhole")).toContainText("29.5%");
+    await expect(page.locator("#guideBody")).toContainText("field A");
+    await page.goBack();
+    await expect(page.locator("#guide")).toHaveAttribute(
+      "data-chapter",
+      "neighbors",
+    );
+  }
+  await page.getByRole("link", { name: "Explore 3D tissue" }).click();
   const surface = page.locator('#cloud[data-surface="relief"]');
   await surface.waitFor();
   assert.deepEqual(await surface.boundingBox(), {
@@ -77,9 +170,13 @@ async function open(w, h, mobile = false) {
     const lens = page.frameLocator("#lensFrame");
     await lens.locator("canvas").waitFor();
     if (capture) {
-      await page.mouse.move(0,0);
+      await page.mouse.move(0, 0);
       await frame(page);
-      await page.screenshot({path:output + "/fourth-field.jpg",quality:90,scale:"css"});
+      await page.screenshot({
+        path: output + "/fourth-field.jpg",
+        quality: 90,
+        scale: "css",
+      });
     }
     await lens.getByRole("button", { name: "Count the cells" }).click();
     await expect(lens.locator("#reading")).toContainText("212 of 770");
@@ -220,7 +317,51 @@ async function closeDialog(p) {
   await p.keyboard.press("Escape");
 }
 
+async function checkGuideMotion() {
+  const page = await browser.newPage({ viewport: { width: 900, height: 640 } });
+  try {
+    await page.goto(src + "#organ");
+    const organ = page.locator("#guideOrgan[data-rendered]");
+    await organ.waitFor();
+    await page.clock.install({ time: new Date("2026-01-01T10:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T10:00:01Z"));
+    const opacity = () => organ.evaluate((el) => Number(el.style.opacity));
+    const go = async (chapter) => {
+      await page.evaluate((id) => { location.hash = id; }, chapter);
+      await expect(page.locator("#guide")).toHaveAttribute("data-chapter", chapter);
+    };
+    await go("section");
+    await page.clock.runFor(385);
+    assert.ok((await opacity()) > 0 && (await opacity()) < 1);
+    await go("organ");
+    await page.clock.runFor(1300);
+    assert.equal(await opacity(), 1);
+    await go("section");
+    await page.clock.runFor(1250);
+    assert.equal(await opacity(), 0);
+    const pixels = () => page.locator("#guideMap").evaluate((el) => el.toDataURL());
+    const overview = await pixels();
+    await go("neighbors");
+    await page.clock.runFor(460);
+    const intermediate = await pixels();
+    await page.clock.runFor(700);
+    assert.notEqual(intermediate, overview);
+    assert.notEqual(intermediate, await pixels());
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await go("organ");
+    assert.equal(await opacity(), 1);
+    await go("section");
+    assert.equal(await opacity(), 0);
+    assert.equal(await pixels(), overview);
+    await page.goto(src + "#sample");
+    await expect(page.locator("#guideShare")).toHaveText("27.5%");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await checkGuideMotion();
   const p = await open(1440, 900);
   await expect(p.locator("#navPlan")).toHaveAttribute("aria-pressed", "true");
   if (capture) await p.screenshot({ path: output + "/field-planner.png" });
@@ -500,7 +641,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Verified field planning, local scout imports, exported polygons and bounds, marker comparisons, specimen controls, packing errors, touch, keyboard and five widths.",
+    "Verified the organ-to-cell tour, reversible and reduced motion, field planning, local imports and exports, marker comparisons, specimen controls, packing errors, touch, keyboard and five widths.",
   );
 } finally {
   await browser.close();
